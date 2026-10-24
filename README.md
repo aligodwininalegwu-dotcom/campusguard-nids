@@ -1,7 +1,7 @@
-# Campus NIDS
+# CampusGuard NIDS
 
 A **signature-based Network Intrusion Detection System** for a university campus network.
-Suricata does the packet capture and signature matching. Campus NIDS adds everything a
+Suricata does the packet capture and signature matching. CampusGuard NIDS adds everything a
 campus ICT team needs around it: campus signatures, safe rule updates, alert collection
 with campus context, a triage dashboard, e-mail alerts and an installer.
 

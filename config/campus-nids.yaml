@@ -1,4 +1,4 @@
-# Campus NIDS - main configuration
+# CampusGuard NIDS - main configuration
 # One file is used by both roles:
 #   * the CENTRAL SERVER (dashboard + ingest API + rule policy)
 #   * every SENSOR (Suricata + agent + rule sync)

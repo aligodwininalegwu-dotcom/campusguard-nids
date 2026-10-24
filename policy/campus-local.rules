@@ -1,5 +1,5 @@
 # =============================================================================
-#  Campus NIDS - campus-specific signatures
+#  CampusGuard NIDS - campus-specific signatures
 #  SID range 1000000-1999999 is reserved for local rules.
 #  Every change: bump rev, run `campus-nids rules lint`, record a ticket.
 #  Address/port variables ($WEB_SERVERS, $LMS_SERVERS ...) are defined in

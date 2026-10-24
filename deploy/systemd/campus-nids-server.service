@@ -1,5 +1,5 @@
 [Unit]
-Description=Campus NIDS central server (dashboard + sensor API)
+Description=CampusGuard NIDS central server (dashboard + sensor API)
 After=network-online.target
 Wants=network-online.target
 

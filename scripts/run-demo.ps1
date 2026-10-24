@@ -1,4 +1,4 @@
-# Prepares a self-contained demo of Campus NIDS on Windows:
+# Prepares a self-contained demo of CampusGuard NIDS on Windows:
 # database, an admin account, 24 hours of synthetic alerts, then starts the
 # dashboard, the agent and a live event feed.
 #   powershell -ExecutionPolicy Bypass -File scripts\run-demo.ps1

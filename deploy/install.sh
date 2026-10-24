@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Campus NIDS installer for Ubuntu Server 22.04 / 24.04 LTS.
+# CampusGuard NIDS installer for Ubuntu Server 22.04 / 24.04 LTS.
 #
 #   sudo ./deploy/install.sh server            # central dashboard + API (one machine)
 #   sudo ./deploy/install.sh sensor <iface>    # Suricata sensor on a capture NIC
@@ -33,7 +33,7 @@ id campus-nids >/dev/null 2>&1 || useradd --system --home "$VAR" --shell /usr/sb
 install -d -m 0755 "$PREFIX" "$ETC"
 install -d -m 0750 -o campus-nids -g campus-nids "$VAR"
 
-say "Installing the Campus NIDS application into $PREFIX"
+say "Installing the CampusGuard NIDS application into $PREFIX"
 python3 -m venv "$PREFIX/venv"
 "$PREFIX/venv/bin/pip" install -q --upgrade pip
 "$PREFIX/venv/bin/pip" install -q "$SRC"
@@ -108,7 +108,7 @@ if [ "$ROLE" = sensor ] || [ "$ROLE" = all ]; then
   install -m 0644 "$SRC/suricata/campus-nids.yaml" /etc/suricata/campus-nids.yaml
   sed -i "s|interface: ens1f0|interface: $IFACE|" /etc/suricata/campus-nids.yaml
   grep -q "include: /etc/suricata/campus-nids.yaml" /etc/suricata/suricata.yaml || \
-    printf '\n# Campus NIDS overrides (must stay last)\ninclude: /etc/suricata/campus-nids.yaml\n' >> /etc/suricata/suricata.yaml
+    printf '\n# CampusGuard NIDS overrides (must stay last)\ninclude: /etc/suricata/campus-nids.yaml\n' >> /etc/suricata/suricata.yaml
   # The packaged unit starts Suricata with af-packet on the interface in /etc/default/suricata
   sed -i "s|^IFACE=.*|IFACE=$IFACE|" /etc/default/suricata 2>/dev/null || true
 

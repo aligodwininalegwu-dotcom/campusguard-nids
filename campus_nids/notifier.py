@@ -39,7 +39,7 @@ class EmailNotifier:
         msg = EmailMessage()
         first = rows[0]
         label = PRIORITY_LABELS.get(first["priority"], "?")
-        msg["Subject"] = f"[Campus NIDS][{label}] {first['signature']}" + \
+        msg["Subject"] = f"[CampusGuard NIDS][{label}] {first['signature']}" + \
             (f" (+{len(rows) - 1} more)" if len(rows) > 1 else "")
         msg["From"] = self.c.get("sender")
         msg["To"] = ", ".join(self.c.get("recipients"))

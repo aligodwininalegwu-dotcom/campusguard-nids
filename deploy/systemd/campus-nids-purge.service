@@ -1,5 +1,5 @@
 [Unit]
-Description=Campus NIDS - delete alerts past the retention period
+Description=CampusGuard NIDS - delete alerts past the retention period
 
 [Service]
 Type=oneshot

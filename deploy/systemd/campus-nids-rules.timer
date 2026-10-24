@@ -1,5 +1,5 @@
 [Unit]
-Description=Campus NIDS rule sync every 15 minutes (vendor rules re-downloaded daily)
+Description=CampusGuard NIDS rule sync every 15 minutes (vendor rules re-downloaded daily)
 
 [Timer]
 OnBootSec=2min

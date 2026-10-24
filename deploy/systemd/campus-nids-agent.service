@@ -1,5 +1,5 @@
 [Unit]
-Description=Campus NIDS sensor agent (eve.json -> central server)
+Description=CampusGuard NIDS sensor agent (eve.json -> central server)
 After=suricata.service network-online.target
 Wants=network-online.target
 

@@ -4,7 +4,7 @@
 {% block body %}
 <form method="post" class="card login-card">
   <img src="{{ url_for('static', filename='shield.svg') }}" alt="" width="48" height="48">
-  <h1>Campus NIDS</h1>
+  <h1>CampusGuard NIDS</h1>
   <p class="muted">Network Intrusion Detection - ICT Security</p>
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <label>Username <input name="username" autocomplete="username" required autofocus></label>

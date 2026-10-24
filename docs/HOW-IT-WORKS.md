@@ -1,4 +1,4 @@
-# How Campus NIDS works
+# How CampusGuard NIDS works
 
 The clearest way to understand the system is to follow one attack from the moment it
 reaches the campus to the moment an ICT officer closes the case.

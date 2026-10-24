@@ -1,5 +1,5 @@
 [Unit]
-Description=Daily Campus NIDS retention clean-up
+Description=Daily CampusGuard NIDS retention clean-up
 
 [Timer]
 OnCalendar=*-*-* 03:30:00

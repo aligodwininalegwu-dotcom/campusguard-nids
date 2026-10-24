@@ -1,5 +1,5 @@
 [Unit]
-Description=Campus NIDS rule sync (pull policy, build, test, reload Suricata)
+Description=CampusGuard NIDS rule sync (pull policy, build, test, reload Suricata)
 After=suricata.service network-online.target
 
 [Service]

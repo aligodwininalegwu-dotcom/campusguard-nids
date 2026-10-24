@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Campus NIDS{% endblock %} · Campus NIDS</title>
+  <title>{% block title %}CampusGuard NIDS{% endblock %} · CampusGuard NIDS</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='shield.svg') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
@@ -13,7 +13,7 @@
 <header class="topbar">
   <a class="brand" href="{{ url_for('dashboard') }}">
     <img src="{{ url_for('static', filename='shield.svg') }}" alt="" width="22" height="22">
-    Campus NIDS
+    CampusGuard NIDS
   </a>
   <nav>
     <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint == 'dashboard' }}">Dashboard</a>
@@ -38,6 +38,6 @@
   {% endwith %}
   {% block body %}{% endblock %}
 </main>
-<footer>Campus NIDS {{ version }} · signature-based detection powered by Suricata</footer>
+<footer>CampusGuard NIDS {{ version }} · signature-based detection powered by Suricata</footer>
 </body>
 </html>
