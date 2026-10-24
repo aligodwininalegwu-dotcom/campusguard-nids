@@ -1,0 +1,106 @@
+%YAML 1.1
+---
+# Campus NIDS overrides for Suricata. install.sh adds this line to the END of
+# /etc/suricata/suricata.yaml so these values win over the packaged defaults:
+#     include: /etc/suricata/campus-nids.yaml
+# Check the merged result with:  suricata --dump-config | grep -E 'HOME_NET|af-packet'
+
+vars:
+  address-groups:
+    HOME_NET: "[10.0.0.0/8,172.16.0.0/12,192.0.2.0/24]"   # CHANGE: campus private + public block
+    EXTERNAL_NET: "!$HOME_NET"
+    DC_SERVERS: "[10.10.0.0/16]"
+    WEB_SERVERS: "[10.10.20.0/24,192.0.2.10,192.0.2.11]"
+    LMS_SERVERS: "[10.10.20.50,10.10.20.51]"
+    SIS_SERVERS: "[10.10.30.0/27]"
+    DNS_SERVERS: "[10.10.1.53,10.10.2.53]"
+    SMTP_SERVERS: "[10.10.5.25]"
+    HTTP_SERVERS: "$WEB_SERVERS"
+    SQL_SERVERS: "[10.10.30.0/27]"
+    TELNET_SERVERS: "$HOME_NET"
+    AIM_SERVERS: "$EXTERNAL_NET"
+    DNP3_SERVER: "$HOME_NET"
+    DNP3_CLIENT: "$HOME_NET"
+    MODBUS_CLIENT: "$HOME_NET"
+    MODBUS_SERVER: "$HOME_NET"
+    ENIP_CLIENT: "$HOME_NET"
+    ENIP_SERVER: "$HOME_NET"
+    ADMIN_NET: "[10.40.0.0/16]"
+    RESNET: "[10.60.0.0/14]"
+    WIFI_NET: "[10.80.0.0/13]"
+    VULN_SCANNERS: "[10.10.99.10]"
+  port-groups:
+    HTTP_PORTS: "[80,8000,8080,8443]"
+    SHELLCODE_PORTS: "!80"
+    ORACLE_PORTS: 1521
+    SSH_PORTS: 22
+    DNP3_PORTS: 20000
+    MODBUS_PORTS: 502
+    FILE_DATA_PORTS: "[$HTTP_PORTS,110,143]"
+    FTP_PORTS: 21
+    GENEVE_PORTS: 6081
+    VXLAN_PORTS: 4789
+    TEREDO_PORTS: 3544
+
+default-rule-path: /var/lib/suricata/rules
+rule-files:
+  - suricata.rules
+threshold-file: /var/lib/suricata/rules/threshold.config
+
+runmode: workers
+
+# Capture interface (no IP address, promiscuous). CHANGE interface/threads.
+af-packet:
+  - interface: ens1f0
+    threads: auto
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    use-mmap: yes
+    tpacket-v3: yes
+    ring-size: 200000
+    block-size: 1048576
+
+detect:
+  profile: high
+  sgh-mpm-context: auto
+mpm-algo: auto        # uses Hyperscan when Suricata is built with it
+spm-algo: auto
+
+outputs:
+  - fast:
+      enabled: yes
+      filename: fast.log
+      append: yes
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      community-id: true
+      types:
+        - alert:
+            payload-printable: yes
+            metadata: yes
+            tagged-packets: yes
+        - http:
+            extended: yes
+        - dns
+        - tls:
+            extended: yes
+        - fileinfo
+        - stats:
+            totals: yes
+            threads: no
+            deltas: no
+  - pcap-log:
+      enabled: yes
+      filename: alert.pcap
+      limit: 100mb
+      max-files: 200
+      compression: none
+      mode: normal
+      conditional: alerts   # keep packets only for flows that raised an alert
+
+stats:
+  enabled: yes
+  interval: 30

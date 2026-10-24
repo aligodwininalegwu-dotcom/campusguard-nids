@@ -1,0 +1,16 @@
+[Unit]
+Description=Prepare capture interface %i for Suricata (promiscuous, offloads off)
+Before=suricata.service
+After=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ip link set %i promisc on up
+ExecStart=/usr/sbin/ip addr flush dev %i
+# Offloads merge packets in the NIC and hide what was really on the wire.
+ExecStart=-/usr/sbin/ethtool -K %i gro off lro off tso off gso off rx-vlan-offload off
+ExecStart=-/usr/sbin/ethtool -G %i rx 4096
+
+[Install]
+WantedBy=multi-user.target

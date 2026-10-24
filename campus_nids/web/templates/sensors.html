@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sensors{% endblock %}
+{% block body %}
+<div class="head"><h1>Sensors</h1><span class="muted">Current policy version <b class="mono">{{ current }}</b></span></div>
+<section class="card flush">
+<div class="scroll">
+<table>
+  <thead><tr><th>Sensor</th><th>Health</th><th>Last report</th><th>Packets seen</th><th>Drops</th>
+    <th>Rules loaded</th><th>Policy</th><th>Last rule update</th></tr></thead>
+  <tbody>
+  {% for s in sensors %}
+  <tr>
+    <td><b>{{ s.name }}</b><small class="muted">agent {{ s.agent_version or '?' }}</small></td>
+    <td>{% if s.healthy %}<span class="status s-resolved">healthy</span>
+        {% else %}{% for p in s.problems %}<span class="status s-new">{{ p }}</span> {% endfor %}{% endif %}</td>
+    <td class="mono nowrap">{{ s.last_seen|shortts or 'never' }}</td>
+    <td class="num">{{ '{:,}'.format(s.kernel_packets or 0) }}</td>
+    <td class="num">{{ '%.2f'|format(s.drop_pct or 0) }}%</td>
+    <td class="num">{{ s.rules_loaded or '-' }}{% if s.rules_failed %} <span class="bad">({{ s.rules_failed }} failed)</span>{% endif %}</td>
+    <td class="mono">{% if s.policy_version == current %}<span class="ok">✓ {{ s.policy_version }}</span>
+        {% elif s.policy_version %}<span class="bad">{{ s.policy_version }} (behind)</span>{% else %}-{% endif %}</td>
+    <td><span class="status s-{{ 'resolved' if s.rules_status == 'ok' else 'new' if s.rules_status == 'failed' else 'investigating' }}">{{ s.rules_status or 'never' }}</span>
+        <small class="muted">{{ s.rules_updated_at|shortts }}</small>
+        {% if s.rules_status == 'failed' %}<details><summary>error</summary><pre class="payload">{{ s.rules_message }}</pre></details>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="empty">No sensor has reported yet. Configured: {{ configured|join(', ') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+<p class="muted small">A sensor is unhealthy when it has not reported for 5 minutes, drops more than 1% of packets,
+  failed to load rules, or its last rule update failed.</p>
+{% endblock %}

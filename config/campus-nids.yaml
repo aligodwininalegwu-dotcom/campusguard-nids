@@ -1,0 +1,95 @@
+# Campus NIDS - main configuration
+# One file is used by both roles:
+#   * the CENTRAL SERVER (dashboard + ingest API + rule policy)
+#   * every SENSOR (Suricata + agent + rule sync)
+# Copy to /etc/campus-nids/campus-nids.yaml and edit the values marked CHANGE.
+
+# ---------------------------------------------------------------- server ----
+server:
+  bind: 127.0.0.1            # nginx in front terminates HTTPS (see deploy/nginx)
+  port: 5000
+  secret_key: CHANGE-ME-to-a-long-random-string
+  database: /var/lib/campus-nids/nids.db
+  policy_dir: /etc/campus-nids/policy     # campus-local.rules, disable.conf, threshold.config ...
+  alert_retention_days: 365
+  stats_retention_days: 90
+  # One token per sensor. Generate with:  campus-nids gen-token
+  sensor_tokens:
+    S1-EDGE: CHANGE-token-edge
+    S2-DATACENTRE: CHANGE-token-dc
+    S3-ACADEMIC: CHANGE-token-academic
+    S4-WIRELESS: CHANGE-token-wireless
+
+# ----------------------------------------------------------------- agent ----
+agent:
+  sensor_name: S1-EDGE
+  server_url: https://nids.campus.local
+  api_token: CHANGE-token-edge
+  verify_tls: true
+  ca_file: /etc/campus-nids/server-ca.crt   # certificate the server presents (or its CA)
+  eve_file: /var/log/suricata/eve.json
+  state_file: /var/lib/campus-nids/agent.state
+  batch_size: 200
+  poll_seconds: 1.0
+  forward_event_types: [alert, stats]
+
+# ----------------------------------------------------------------- rules ----
+rules:
+  suricata_bin: /usr/bin/suricata
+  suricata_update_bin: /usr/bin/suricata-update
+  suricatasc_bin: /usr/bin/suricatasc
+  suricata_conf: /etc/suricata/suricata.yaml
+  local_policy_dir: /var/lib/campus-nids/policy    # policy pulled from the server
+  live_rules_dir: /var/lib/suricata/rules           # where Suricata loads suricata.rules
+  archive_dir: /var/lib/campus-nids/rule-archive
+  keep_archives: 14
+  sources: [et/open]          # add et/pro with: suricata-update enable-source et/pro secret-code=XXXX
+  full_update_hours: 24       # re-download vendor rules at most once per day
+
+# ----------------------------------------------------------------- zones ----
+# Campus network map. The first matching zone wins, so list specific
+# subnets before broad ones. criticality: high | medium | low
+zones:
+  - name: Data Centre
+    cidrs: [10.10.0.0/16]
+    criticality: high
+  - name: Administration
+    cidrs: [10.40.0.0/16]
+    criticality: high
+  - name: Academic Buildings
+    cidrs: [10.20.0.0/16, 10.30.0.0/16]
+    criticality: medium
+  - name: Computer Labs
+    cidrs: [10.50.0.0/16]
+    criticality: medium
+  - name: Residence Halls
+    cidrs: [10.60.0.0/14]
+    criticality: low
+  - name: Wireless
+    cidrs: [10.80.0.0/13]
+    criticality: low
+  - name: Public DMZ
+    cidrs: [192.0.2.0/24]
+    criticality: high
+
+# Optional: named hosts shown next to IPs in the dashboard.
+assets:
+  10.10.20.50: {name: moodle-01, owner: ICT - e-Learning}
+  10.10.20.51: {name: moodle-02, owner: ICT - e-Learning}
+  10.10.30.10: {name: sis-db-01, owner: Registry / ICT}
+  10.10.1.53:  {name: dns-01, owner: ICT - Networks}
+  10.10.99.10: {name: vuln-scanner, owner: ICT - Security}
+
+# ---------------------------------------------------------- notifications ----
+notify:
+  email:
+    enabled: false
+    smtp_host: smtp.campus.local
+    smtp_port: 587
+    starttls: true
+    username: nids@campus.local
+    password_env: CAMPUS_NIDS_SMTP_PASSWORD   # password is read from this env var
+    sender: nids@campus.local
+    recipients: [security@campus.local]
+    max_priority: 1           # email priority 1 (High) alerts only
+    cooldown_minutes: 30      # at most one email per signature+source per window

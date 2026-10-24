@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ name }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('rules') }}">&larr; Detection policy</a></p>
+<h1>Edit <span class="mono">{{ name }}</span></h1>
+{% if issues %}
+<ul class="issues card">{% for i in issues %}<li class="{{ i.level }}">line {{ i.line_no }} - {{ i.level }}: {{ i.text }}</li>{% endfor %}</ul>
+{% endif %}
+<form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <textarea name="content" rows="28" class="code" spellcheck="false">{{ content }}</textarea>
+  <p class="muted small">{% if name == 'campus-local.rules' %}Rules are checked before saving. Use SIDs 1000000-1999999 and bump <b>rev</b> on every change. {% endif %}
+    The previous version is kept in the policy folder's .history directory.</p>
+  <div><button class="primary">Save</button> <a href="{{ url_for('rules') }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% macro prio(p) -%}
+<span class="prio p{{ p }}">{{ PRIORITY_LABELS.get(p, p) }}</span>
+{%- endmacro %}
+
+{% macro status(s) -%}
+<span class="status s-{{ s }}">{{ s|label }}</span>
+{%- endmacro %}
+
+{% macro host(ip, zone, asset) -%}
+<span class="host"><a href="{{ url_for('alerts', search=ip) }}" class="mono">{{ ip }}</a>
+{%- if asset %} <b>{{ asset }}</b>{% endif %}<small>{{ zone }}</small></span>
+{%- endmacro %}
+
+{% macro bar(n, peak, cls='') -%}
+<svg class="bar {{ cls }}" viewBox="0 0 100 8" preserveAspectRatio="none" width="100%" height="8" aria-hidden="true">
+  <rect x="0" y="0" width="100" height="8" class="track"/>
+  <rect x="0" y="0" width="{{ (100 * n / (peak or 1))|round(1) }}" height="8" class="fill"/>
+</svg>
+{%- endmacro %}

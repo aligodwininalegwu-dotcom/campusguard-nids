@@ -1,0 +1,19 @@
+[Unit]
+Description=Campus NIDS sensor agent (eve.json -> central server)
+After=suricata.service network-online.target
+Wants=network-online.target
+
+[Service]
+# Runs as root to read Suricata's logs; it only reads eve.json and talks HTTPS.
+Environment=CAMPUS_NIDS_CONFIG=/etc/campus-nids/campus-nids.yaml
+ExecStart=/opt/campus-nids/venv/bin/campus-nids agent
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/campus-nids
+
+[Install]
+WantedBy=multi-user.target

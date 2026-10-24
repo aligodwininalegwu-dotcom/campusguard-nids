@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prio, host, bar with context %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="head">
+  <h1>Security overview</h1>
+  <div class="seg" data-autorefresh="60">
+    {% for h, lbl in [(1,'1h'),(6,'6h'),(24,'24h'),(72,'3d'),(168,'7d')] %}
+    <a href="{{ url_for('dashboard', hours=h) }}" class="{{ 'on' if h == hours }}">{{ lbl }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% set healthy = sensors|selectattr('healthy')|list|length %}
+<section class="tiles">
+  <a class="tile alarm" href="{{ url_for('alerts', priority=1, status='new') }}">
+    <span>Open high-priority</span><strong>{{ s.open_high }}</strong><small>new or under investigation</small></a>
+  <a class="tile" href="{{ url_for('alerts', hours=hours) }}">
+    <span>Alerts, last {{ hours }}h</span><strong>{{ s.total }}</strong>
+    <small>{{ s.by_priority.get(1, 0) }} high · {{ s.by_priority.get(2, 0) }} medium · {{ s.by_priority.get(3, 0) + s.by_priority.get(4, 0) }} low</small></a>
+  <a class="tile" href="{{ url_for('alerts', status='new') }}">
+    <span>Awaiting triage</span><strong>{{ s.new }}</strong><small>status "new"</small></a>
+  <a class="tile {{ 'alarm' if healthy < sensors|length }}" href="{{ url_for('sensors') }}">
+    <span>Sensors healthy</span><strong>{{ healthy }}/{{ sensors|length }}</strong><small>reporting, &lt;1% drops</small></a>
+</section>
+
+<section class="card">
+  <h2>Alerts per hour <small class="muted">red = high priority</small></h2>
+  {% if s.timeline %}
+  <svg class="timeline" viewBox="0 0 {{ s.timeline|length * 12 }} 100" preserveAspectRatio="none" role="img"
+       aria-label="Alerts per hour">
+    {% for t in s.timeline %}
+      {% set h = 96 * t.n / peak %}{% set hh = 96 * (t.high or 0) / peak %}
+      <rect x="{{ loop.index0 * 12 + 1 }}" y="{{ 100 - h }}" width="10" height="{{ h }}" class="all"><title>{{ t.hour|replace('T',' ') }}:00 - {{ t.n }} alerts ({{ t.high or 0 }} high)</title></rect>
+      <rect x="{{ loop.index0 * 12 + 1 }}" y="{{ 100 - hh }}" width="10" height="{{ hh }}" class="high"/>
+    {% endfor %}
+  </svg>
+  <div class="axis"><span>{{ s.timeline[0].hour|replace('T',' ') }}:00</span><span>peak {{ peak }}/h</span><span>{{ s.timeline[-1].hour|replace('T',' ') }}:00</span></div>
+  {% else %}<p class="empty">No alerts in this period.</p>{% endif %}
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Top signatures</h2>
+    <table class="compact">
+      {% set top = s.top_signatures[0].n if s.top_signatures else 1 %}
+      {% for r in s.top_signatures %}
+      <tr><td>{{ prio(r.prio) }}</td>
+          <td><a href="{{ url_for('alerts', sid=r.sid, hours=hours) }}">{{ r.signature }}</a>{{ bar(r.n, top) }}</td>
+          <td class="num">{{ r.n }}</td></tr>
+      {% else %}<tr><td class="empty">Nothing yet.</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>Top sources</h2>
+    <table class="compact">
+      {% set top = s.top_sources[0].n if s.top_sources else 1 %}
+      {% for r in s.top_sources %}
+      <tr><td>{{ host(r.src_ip, r.src_zone, r.src_asset) }}{{ bar(r.n, top) }}</td><td class="num">{{ r.n }}</td></tr>
+      {% else %}<tr><td class="empty">Nothing yet.</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>Most targeted hosts</h2>
+    <table class="compact">
+      {% set top = s.top_targets[0].n if s.top_targets else 1 %}
+      {% for r in s.top_targets %}
+      <tr><td>{{ host(r.dest_ip, r.dest_zone, r.dest_asset) }}{{ bar(r.n, top) }}</td><td class="num">{{ r.n }}</td></tr>
+      {% else %}<tr><td class="empty">Nothing yet.</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>By campus zone (target)</h2>
+    <table class="compact">
+      {% set top = s.by_zone[0].n if s.by_zone else 1 %}
+      {% for r in s.by_zone %}
+      <tr><td><a href="{{ url_for('alerts', zone=r.zone, hours=hours) }}">{{ r.zone }}</a>{{ bar(r.n, top, 'alt') }}</td><td class="num">{{ r.n }}</td></tr>
+      {% else %}<tr><td class="empty">Nothing yet.</td></tr>{% endfor %}
+    </table>
+    <h2 class="mt">By category</h2>
+    <table class="compact">
+      {% set top = s.by_category[0].n if s.by_category else 1 %}
+      {% for r in s.by_category %}
+      <tr><td>{{ r.category or 'Uncategorised' }}{{ bar(r.n, top, 'alt') }}</td><td class="num">{{ r.n }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

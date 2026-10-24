@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prio, status, host with context %}
+{% block title %}Alert {{ a.id }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('alerts') }}">&larr; All alerts</a></p>
+<div class="head">
+  <h1>{{ a.signature }}</h1>
+  <div>{{ prio(a.priority) }} {{ status(a.status) }}</div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>What happened</h2>
+    <dl class="facts">
+      <dt>Time (UTC)</dt><dd class="mono">{{ a.ts|shortts }}</dd>
+      <dt>Signature</dt><dd>sid <b>{{ a.sid }}</b> rev {{ a.rev }} · {{ a.category }}</dd>
+      <dt>Suricata severity</dt><dd>{{ a.severity }} → campus priority {{ prio(a.priority) }}</dd>
+      <dt>Source</dt><dd>{{ host(a.src_ip, a.src_zone, a.src_asset) }} <span class="mono">port {{ a.src_port }}</span></dd>
+      <dt>Target</dt><dd>{{ host(a.dest_ip, a.dest_zone, a.dest_asset) }} <span class="mono">port {{ a.dest_port }}</span></dd>
+      <dt>Protocol</dt><dd>{{ a.proto }}{% if a.app_proto %} / {{ a.app_proto }}{% endif %}</dd>
+      <dt>Sensor</dt><dd>{{ a.sensor }}</dd>
+      {% if a.http_host or a.http_url %}<dt>HTTP</dt><dd class="mono wrap">{{ a.http_host }}{{ a.http_url }}</dd>{% endif %}
+      {% if a.dns_query %}<dt>DNS query</dt><dd class="mono">{{ a.dns_query }}</dd>{% endif %}
+      {% if a.tls_sni %}<dt>TLS SNI</dt><dd class="mono">{{ a.tls_sni }}</dd>{% endif %}
+      {% if a.community_id %}<dt>Community ID</dt><dd class="mono small">{{ a.community_id }}</dd>{% endif %}
+    </dl>
+    {% if a.payload %}<h3>Payload (printable)</h3><pre class="payload">{{ a.payload[:3000] }}</pre>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Triage</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Status
+        <select name="status">{% for st in STATUSES %}<option value="{{ st }}" {{ 'selected' if st == a.status }}>{{ st|label }}</option>{% endfor %}</select>
+      </label>
+      <label>Add note <textarea name="note" rows="3" placeholder="What did you check? Who was contacted? Ticket number…"></textarea></label>
+      <button class="primary">Save</button>
+    </form>
+    {% if notes %}
+    <ul class="notes">
+      {% for n in notes %}<li><b>{{ n.username }}</b> <small class="muted">{{ n.ts|shortts }}</small><p>{{ n.text }}</p></li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if user.role == 'admin' %}
+    <h2 class="mt">Tune this signature</h2>
+    <form method="post" action="{{ url_for('tuning_suppress') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="sid" value="{{ a.sid }}">
+      <input type="hidden" name="back" value="{{ request.path }}">
+      <label>Suppress sid {{ a.sid }} for
+        <select name="track"><option value="by_src">source {{ a.src_ip }}</option><option value="by_dst">target {{ a.dest_ip }}</option></select>
+      </label>
+      <input type="hidden" name="ip" value="{{ a.src_ip }}" data-track-ip data-src="{{ a.src_ip }}" data-dst="{{ a.dest_ip }}">
+      <input name="reason" placeholder="Reason (e.g. authorised scanner, ticket #123)" required>
+      <button>Add suppression</button>
+    </form>
+    <form method="post" action="{{ url_for('tuning_disable') }}" class="stack" data-confirm="Disable sid {{ a.sid }} on every sensor?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="sid" value="{{ a.sid }}">
+      <input type="hidden" name="back" value="{{ request.path }}">
+      <input name="reason" placeholder="Reason for disabling everywhere" required>
+      <button class="danger">Disable signature on all sensors</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Related alerts <small class="muted">same source or same flow</small></h2>
+  <table class="compact">
+    {% for r in related %}
+    <tr><td class="mono nowrap">{{ r.ts|shortts }}</td><td>{{ prio(r.priority) }}</td>
+        <td><a href="{{ url_for('alert_detail', alert_id=r.id) }}">{{ r.signature }}</a></td>
+        <td class="mono">{{ r.src_ip }} → {{ r.dest_ip }}</td><td>{{ status(r.status) }}</td></tr>
+    {% else %}<tr><td class="empty">No related alerts.</td></tr>{% endfor %}
+  </table>
+</section>
+
+<details class="card"><summary>Raw Suricata event (EVE JSON)</summary><pre class="payload">{{ raw }}</pre></details>
+{% endblock %}

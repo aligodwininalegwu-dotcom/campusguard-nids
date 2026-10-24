@@ -1,0 +1,10 @@
+[Unit]
+Description=Campus NIDS rule sync every 15 minutes (vendor rules re-downloaded daily)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

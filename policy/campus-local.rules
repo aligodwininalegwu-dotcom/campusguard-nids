@@ -1,0 +1,45 @@
+# =============================================================================
+#  Campus NIDS - campus-specific signatures
+#  SID range 1000000-1999999 is reserved for local rules.
+#  Every change: bump rev, run `campus-nids rules lint`, record a ticket.
+#  Address/port variables ($WEB_SERVERS, $LMS_SERVERS ...) are defined in
+#  suricata/campus-nids.yaml.
+# =============================================================================
+
+# ---------------------------------------------------------- SCANNING / BRUTE FORCE
+alert tcp $EXTERNAL_NET any -> $HOME_NET $SSH_PORTS (msg:"CAMPUS SCAN Possible SSH brute force from external host"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 10, seconds 60; classtype:attempted-admin; metadata:campus_category scanning; sid:1000001; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 3389 (msg:"CAMPUS SCAN Repeated RDP connection attempts from external host"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 15, seconds 60; classtype:attempted-admin; metadata:campus_category scanning; sid:1000002; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"CAMPUS SCAN Nmap XMAS scan (FIN/PSH/URG)"; flags:FPU,12; threshold:type limit, track by_src, count 1, seconds 300; classtype:attempted-recon; metadata:campus_category scanning; sid:1000003; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"CAMPUS SCAN TCP NULL scan (no flags)"; flags:0; threshold:type limit, track by_src, count 1, seconds 300; classtype:attempted-recon; metadata:campus_category scanning; sid:1000004; rev:1;)
+alert icmp any any -> $HOME_NET any (msg:"CAMPUS SCAN ICMP ping sweep"; itype:8; threshold:type threshold, track by_src, count 30, seconds 10; classtype:network-scan; metadata:campus_category scanning; sid:1000005; rev:1;)
+
+# ---------------------------------------------------------- WEB ATTACKS (portal, LMS, SIS)
+alert http $EXTERNAL_NET any -> $WEB_SERVERS any (msg:"CAMPUS WEB SQL injection UNION SELECT in URI"; flow:established,to_server; http.uri; content:"union"; nocase; content:"select"; nocase; distance:0; pcre:"/union\s+(all\s+)?select/i"; classtype:web-application-attack; metadata:campus_category web-attack; sid:1000010; rev:1;)
+alert http any any -> $WEB_SERVERS any (msg:"CAMPUS WEB SQL injection tautology OR 1=1 in URI"; flow:established,to_server; http.uri; content:"or"; nocase; pcre:"/'\s*or\s*'?\d+'?\s*=\s*'?\d+/i"; classtype:web-application-attack; metadata:campus_category web-attack; sid:1000011; rev:1;)
+alert http any any -> $WEB_SERVERS any (msg:"CAMPUS WEB Directory traversal to /etc/passwd"; flow:established,to_server; http.uri; content:"../"; content:"etc/passwd"; nocase; distance:0; classtype:web-application-attack; metadata:campus_category web-attack; sid:1000012; rev:1;)
+alert http any any -> $WEB_SERVERS any (msg:"CAMPUS WEB Reflected XSS script tag in URI"; flow:established,to_server; http.uri; content:"<script"; nocase; classtype:web-application-attack; metadata:campus_category web-attack; sid:1000013; rev:1;)
+alert http $EXTERNAL_NET any -> $LMS_SERVERS any (msg:"CAMPUS WEB Excessive LMS login POSTs from one source (credential stuffing)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/login/index.php"; nocase; detection_filter:track by_src, count 20, seconds 60; classtype:attempted-user; metadata:campus_category web-attack; sid:1000014; rev:1;)
+alert http any any -> $WEB_SERVERS any (msg:"CAMPUS WEB Known vulnerability scanner User-Agent (sqlmap/nikto)"; flow:established,to_server; http.user_agent; pcre:"/(sqlmap|nikto|acunetix|nessus)/i"; threshold:type limit, track by_src, count 1, seconds 600; classtype:web-application-attack; metadata:campus_category web-attack; sid:1000015; rev:1;)
+alert http any any -> $WEB_SERVERS any (msg:"CAMPUS WEB PHP webshell command parameter"; flow:established,to_server; http.uri; content:".php?"; nocase; pcre:"/[?&](cmd|exec|shell)=[^&]*(whoami|uname|id|wget|curl)/i"; classtype:web-application-attack; metadata:campus_category web-attack; sid:1000016; rev:1;)
+
+# ---------------------------------------------------------- EXPLOIT ATTEMPTS
+alert http any any -> $HOME_NET any (msg:"CAMPUS EXPLOIT Possible Log4j JNDI lookup in HTTP request"; flow:established,to_server; content:"${jndi:"; nocase; classtype:attempted-admin; reference:cve,2021-44228; metadata:campus_category exploit; sid:1000020; rev:1;)
+alert http any any -> $WEB_SERVERS any (msg:"CAMPUS EXPLOIT Shellshock function definition in HTTP header"; flow:established,to_server; http.header; content:"() {"; classtype:attempted-admin; reference:cve,2014-6271; metadata:campus_category exploit; sid:1000021; rev:1;)
+
+# ---------------------------------------------------------- MALWARE / PHISHING / DNS
+# Replace the example domains with indicators from phishing reports to the helpdesk.
+alert dns $HOME_NET any -> any any (msg:"CAMPUS PHISHING DNS lookup of fake university SSO domain"; dns.query; content:"univ-sso-login.example"; nocase; endswith; classtype:social-engineering; metadata:campus_category phishing; sid:1000030; rev:1;)
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"CAMPUS PHISHING TLS session to credential-harvesting host"; flow:established,to_server; tls.sni; content:"portal-univ-verify.example"; nocase; endswith; classtype:social-engineering; metadata:campus_category phishing; sid:1000031; rev:1;)
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CAMPUS MALWARE Windows executable downloaded over plain HTTP"; flow:established,to_client; file.data; content:"MZ"; depth:2; content:"This program cannot be run in DOS mode"; distance:0; threshold:type limit, track by_dst, count 1, seconds 600; classtype:policy-violation; priority:3; metadata:campus_category malware; sid:1000032; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"CAMPUS POLICY DNS lookup of Tor .onion address"; dns.query; content:".onion"; nocase; endswith; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; priority:3; metadata:campus_category policy; sid:1000033; rev:1;)
+
+# ---------------------------------------------------------- POLICY (Acceptable Use Policy)
+alert tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"CAMPUS POLICY BitTorrent peer handshake"; flow:established; content:"|13|BitTorrent protocol"; depth:20; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; priority:3; metadata:campus_category policy; sid:1000040; rev:1;)
+alert tcp $HOME_NET any -> $EXTERNAL_NET any (msg:"CAMPUS POLICY Cryptocurrency mining Stratum subscribe"; flow:established,to_server; content:"mining.subscribe"; content:"|22|method|22|"; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; priority:2; metadata:campus_category policy; sid:1000041; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 445 (msg:"CAMPUS POLICY Inbound SMB from Internet passed the firewall"; flow:to_server; flags:S,12; threshold:type limit, track by_dst, count 1, seconds 600; classtype:policy-violation; priority:2; metadata:campus_category policy; sid:1000042; rev:1;)
+alert tcp $HOME_NET any -> $ADMIN_NET 21 (msg:"CAMPUS POLICY Cleartext FTP password sent to administrative network"; flow:established,to_server; content:"PASS "; depth:5; classtype:policy-violation; priority:2; metadata:campus_category policy; sid:1000043; rev:1;)
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"CAMPUS POLICY Password POSTed over plain HTTP"; flow:established,to_server; http.method; content:"POST"; http.request_body; content:"password="; nocase; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; priority:3; metadata:campus_category policy; sid:1000044; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:"CAMPUS POLICY Inbound Telnet from Internet"; flow:to_server; flags:S,12; threshold:type limit, track by_src, count 1, seconds 600; classtype:policy-violation; priority:2; metadata:campus_category policy; sid:1000045; rev:1;)
+
+# ---------------------------------------------------------- WHITELIST
+pass ip $VULN_SCANNERS any -> $HOME_NET any (msg:"CAMPUS PASS Authorised vulnerability scanner"; sid:1000099; rev:1;)

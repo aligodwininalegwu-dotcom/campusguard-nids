@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus NIDS{% endblock %} · Campus NIDS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='shield.svg') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+{% if user %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='shield.svg') }}" alt="" width="22" height="22">
+    Campus NIDS
+  </a>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint == 'dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('alerts') }}" class="{{ 'on' if request.endpoint in ('alerts', 'alert_detail') }}">Alerts</a>
+    <a href="{{ url_for('sensors') }}" class="{{ 'on' if request.endpoint == 'sensors' }}">Sensors</a>
+    <a href="{{ url_for('rules') }}" class="{{ 'on' if request.endpoint in ('rules', 'rules_edit') }}">Rules</a>
+    {% if user.role == 'admin' %}
+    <a href="{{ url_for('users') }}" class="{{ 'on' if request.endpoint == 'users' }}">Users</a>
+    <a href="{{ url_for('audit') }}" class="{{ 'on' if request.endpoint == 'audit' }}">Audit</a>
+    {% endif %}
+  </nav>
+  <form method="post" action="{{ url_for('logout') }}" class="who">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <span>{{ user.username }} · {{ user.role }}</span>
+    <button class="link">Log out</button>
+  </form>
+</header>
+{% endif %}
+<main class="{% block mainclass %}page{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+<footer>Campus NIDS {{ version }} · signature-based detection powered by Suricata</footer>
+</body>
+</html>

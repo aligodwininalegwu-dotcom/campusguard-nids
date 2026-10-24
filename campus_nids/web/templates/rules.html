@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Rules{% endblock %}
+{% block body %}
+<div class="head">
+  <h1>Detection policy</h1>
+  <span class="muted">Version <b class="mono">{{ bundle.version }}</b> - sensors pull changes every 15 minutes</span>
+</div>
+
+{% if user.role == 'admin' %}
+<section class="card">
+  <h2>Edit policy files</h2>
+  <div class="chips">{% for f in files %}<a class="btn" href="{{ url_for('rules_edit', name=f) }}">{{ f }}</a>{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if issues %}
+<section class="card">
+  <h2>Rule check</h2>
+  <ul class="issues">{% for i in issues %}<li class="{{ i.level }}">line {{ i.line_no }} - {{ i.level }}: {{ i.text }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="card flush">
+  <h2 class="pad">Campus signatures <small class="muted">{{ rules|length }} rules in campus-local.rules (vendor ET rules are added on the sensors)</small></h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>SID</th><th>Action</th><th>Message</th><th>Class</th><th>Header</th></tr></thead>
+    <tbody>
+    {% for r in rules %}
+    <tr class="{{ '' if r.enabled else 'off' }}">
+      <td class="mono"><a href="{{ url_for('alerts', sid=r.sid) }}">{{ r.sid }}</a></td>
+      <td>{{ r.action }}{% if not r.enabled %} <small>(commented out)</small>{% endif %}</td>
+      <td>{{ r.msg }}</td><td>{{ r.classtype or '' }}</td><td class="mono small">{{ r.header }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Disabled vendor rules <small class="muted">disable.conf</small></h2>
+    <ul class="mono small">{% for d in disabled %}<li>{{ d }}</li>{% else %}<li class="empty">None</li>{% endfor %}</ul>
+  </section>
+  <section class="card">
+    <h2>Suppressions &amp; thresholds <small class="muted">threshold.config</small></h2>
+    <ul class="mono small">{% for d in suppressions %}<li>{{ d }}</li>{% else %}<li class="empty">None</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

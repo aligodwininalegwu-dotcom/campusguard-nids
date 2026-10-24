@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block body %}
+<h1>Audit log <small class="muted">last 500 actions</small></h1>
+<section class="card flush"><div class="scroll">
+<table>
+  <thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+  <tr><td class="mono nowrap">{{ e.ts|shortts }}</td><td>{{ e.username }}</td><td>{{ e.action }}</td><td class="small wrap">{{ e.detail }}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">Nothing logged yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div></section>
+{% endblock %}

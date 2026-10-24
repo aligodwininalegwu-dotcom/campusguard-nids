@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block mainclass %}login{% endblock %}
+{% block body %}
+<form method="post" class="card login-card">
+  <img src="{{ url_for('static', filename='shield.svg') }}" alt="" width="48" height="48">
+  <h1>Campus NIDS</h1>
+  <p class="muted">Network Intrusion Detection - ICT Security</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Username <input name="username" autocomplete="username" required autofocus></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary">Sign in</button>
+  <p class="muted small">Authorised ICT staff only. All actions are logged.</p>
+</form>
+{% endblock %}

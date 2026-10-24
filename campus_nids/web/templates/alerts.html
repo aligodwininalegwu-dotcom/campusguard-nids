@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import prio, status, host with context %}
+{% block title %}Alerts{% endblock %}
+{% block body %}
+<div class="head">
+  <h1>Alerts <small class="muted">{{ total }} matching</small></h1>
+  <a class="btn" href="{{ url_for('alerts_csv', **f) }}">Export CSV</a>
+</div>
+
+<form class="filters card" method="get">
+  <select name="priority"><option value="">Any priority</option>
+    {% for p in [1,2,3,4] %}<option value="{{ p }}" {{ 'selected' if f.priority == p|string }}>{{ PRIORITY_LABELS[p] }}</option>{% endfor %}</select>
+  <select name="status"><option value="">Any status</option>
+    {% for st in STATUSES %}<option value="{{ st }}" {{ 'selected' if f.status == st }}>{{ st|label }}</option>{% endfor %}</select>
+  <select name="zone"><option value="">Any zone</option>
+    {% for z in zones %}<option {{ 'selected' if f.zone == z }}>{{ z }}</option>{% endfor %}</select>
+  <select name="sensor"><option value="">Any sensor</option>
+    {% for s in sensors %}<option {{ 'selected' if f.sensor == s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="hours"><option value="">All time</option>
+    {% for h, lbl in [('1','Last hour'),('24','Last 24h'),('168','Last 7 days'),('720','Last 30 days')] %}
+    <option value="{{ h }}" {{ 'selected' if f.hours == h }}>{{ lbl }}</option>{% endfor %}</select>
+  <input name="search" placeholder="IP, signature, SID, domain…" value="{{ f.search or '' }}">
+  {% if f.sid %}<input type="hidden" name="sid" value="{{ f.sid }}">{% endif %}
+  <button class="primary">Filter</button>
+  {% if f %}<a href="{{ url_for('alerts') }}">Clear</a>{% endif %}
+</form>
+
+<form method="post" action="{{ url_for('alerts_bulk_status') }}" class="card flush">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="back" value="{{ request.full_path }}">
+  <div class="bulk">
+    <span>Mark selected as</span>
+    <select name="status">{% for st in STATUSES %}<option value="{{ st }}">{{ st|label }}</option>{% endfor %}</select>
+    <button>Apply</button>
+  </div>
+  <div class="scroll">
+  <table class="alerts">
+    <thead><tr><th><input type="checkbox" data-checkall="ids" aria-label="Select all"></th>
+      <th>Time (UTC)</th><th>Priority</th><th>Signature</th><th>Source</th><th>Target</th><th>Sensor</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for a in rows %}
+      <tr class="{{ 'unread' if a.status == 'new' }}">
+        <td><input type="checkbox" name="ids" value="{{ a.id }}" aria-label="Select alert {{ a.id }}"></td>
+        <td class="mono nowrap">{{ a.ts|shortts }}</td>
+        <td>{{ prio(a.priority) }}</td>
+        <td><a href="{{ url_for('alert_detail', alert_id=a.id) }}">{{ a.signature }}</a>
+            <small class="muted">sid {{ a.sid }} · {{ a.category }}</small></td>
+        <td>{{ host(a.src_ip, a.src_zone, a.src_asset) }}</td>
+        <td>{{ host(a.dest_ip, a.dest_zone, a.dest_asset) }}{% if a.dest_port %}<small class="mono">port {{ a.dest_port }}</small>{% endif %}</td>
+        <td class="nowrap">{{ a.sensor }}</td>
+        <td>{{ status(a.status) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="empty">No alerts match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</form>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ url_for('alerts', page=page-1, **f) }}">&larr; Newer</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('alerts', page=page+1, **f) }}">Older &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campus-nids"
+version = "1.0.0"
+description = "Signature-based network intrusion detection system for university campus networks (Suricata-based)"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0", "pyyaml>=6.0", "waitress>=3.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+pcap = ["scapy>=2.5"]
+
+[project.scripts]
+campus-nids = "campus_nids.cli:main"
+
+[tool.setuptools]
+packages = ["campus_nids", "campus_nids.web"]
+
+[tool.setuptools.package-data]
+"campus_nids.web" = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

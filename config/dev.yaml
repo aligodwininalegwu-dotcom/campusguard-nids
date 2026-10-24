@@ -1,0 +1,42 @@
+# Local demo / development config. Relative paths resolve against this folder.
+# Used by scripts/run-demo.ps1 (Windows) and scripts/run-demo.sh (Linux/macOS).
+server:
+  bind: 127.0.0.1
+  port: 5000
+  secret_key: dev-only-secret-not-for-production
+  database: ../var/nids.db
+  policy_dir: ../var/policy
+  sensor_tokens:
+    S1-EDGE: dev-token-edge
+    S4-WIRELESS: dev-token-wireless
+
+agent:
+  sensor_name: S1-EDGE
+  server_url: http://127.0.0.1:5000
+  api_token: dev-token-edge
+  eve_file: ../var/eve.json
+  state_file: ../var/agent.state
+
+rules:
+  local_policy_dir: ../var/sensor-policy
+  live_rules_dir: ../var/live-rules
+  archive_dir: ../var/rule-archive
+
+zones:
+  - {name: Data Centre, cidrs: [10.10.0.0/16], criticality: high}
+  - {name: Administration, cidrs: [10.40.0.0/16], criticality: high}
+  - {name: Academic Buildings, cidrs: [10.20.0.0/16, 10.30.0.0/16], criticality: medium}
+  - {name: Computer Labs, cidrs: [10.50.0.0/16], criticality: medium}
+  - {name: Residence Halls, cidrs: [10.60.0.0/14], criticality: low}
+  - {name: Wireless, cidrs: [10.80.0.0/13], criticality: low}
+  - {name: Public DMZ, cidrs: [192.0.2.0/24], criticality: high}
+
+assets:
+  10.10.20.50: {name: moodle-01, owner: ICT - e-Learning}
+  10.10.20.51: {name: moodle-02, owner: ICT - e-Learning}
+  10.10.1.53:  {name: dns-01, owner: ICT - Networks}
+  192.0.2.10:  {name: student-portal, owner: ICT - Web}
+  192.0.2.11:  {name: library-web, owner: Library}
+
+notify:
+  email: {enabled: false}

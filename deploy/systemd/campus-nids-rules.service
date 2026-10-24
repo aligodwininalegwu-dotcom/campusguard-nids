@@ -1,0 +1,9 @@
+[Unit]
+Description=Campus NIDS rule sync (pull policy, build, test, reload Suricata)
+After=suricata.service network-online.target
+
+[Service]
+Type=oneshot
+Environment=CAMPUS_NIDS_CONFIG=/etc/campus-nids/campus-nids.yaml
+ExecStart=/opt/campus-nids/venv/bin/campus-nids rules sync
+Nice=10

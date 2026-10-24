@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block body %}
+<h1>Users</h1>
+<div class="grid2">
+  <section class="card flush">
+    <table>
+      <thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for u in users %}
+      <tr class="{{ '' if u.active else 'off' }}"><td>{{ u.username }}</td><td>{{ u.role }}</td>
+        <td>{{ 'active' if u.active else 'disabled' }}</td>
+        <td>{% if u.username != user.username %}
+          <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="username" value="{{ u.username }}">
+            <button name="action" value="{{ 'disable' if u.active else 'enable' }}" class="link">{{ 'Disable' if u.active else 'Enable' }}</button>
+          </form>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Add or reset a user</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="add">
+      <label>Username <input name="username" required></label>
+      <label>Password (min. 10 characters) <input name="password" type="password" minlength="10" required autocomplete="new-password"></label>
+      <label>Role <select name="role"><option value="analyst">analyst - triage alerts</option><option value="admin">admin - also tune rules and manage users</option></select></label>
+      <button class="primary">Save user</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
