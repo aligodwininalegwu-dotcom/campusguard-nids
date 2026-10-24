@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import policy, rulelint
 
-log = logging.getLogger("campus_nids.rules")
+log = logging.getLogger("campusguard_nids.rules")
 
 RULESET_FILES = ("suricata.rules", "threshold.config", "classification.config", "reference.config")
 

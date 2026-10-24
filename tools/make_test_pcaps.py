@@ -5,7 +5,7 @@ Suricata on the sensor and checks every expected SID fires.
     pip install scapy
     python tools/make_test_pcaps.py tests/pcaps
 
-Addresses match suricata/campus-nids.yaml: 192.0.2.10 is a $WEB_SERVERS host,
+Addresses match suricata/campusguard-nids.yaml: 192.0.2.10 is a $WEB_SERVERS host,
 10.10.20.50 the LMS, 203.0.113.0/24 / 198.51.100.0/24 play the Internet."""
 
 import os

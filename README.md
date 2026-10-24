@@ -15,10 +15,10 @@ with campus context, a triage dashboard, e-mail alerts and an installer.
 
  Each sensor:  NIC ─► Suricata (decode ► stream ► app-layer ► signature match) ─► eve.json
                                                     │
-                     campus-nids agent (tails eve.json, HTTPS, retries) ──┐
-                     campus-nids rules sync (every 15 min) ◄── policy ─┐  │
+                     campusguard-nids agent (tails eve.json, HTTPS, retries) ──┐
+                     campusguard-nids rules sync (every 15 min) ◄── policy ─┐  │
                                                                        │  ▼
- Central server:  nginx (HTTPS) ─► campus-nids server ─► SQLite ─► dashboard / e-mail
+ Central server:  nginx (HTTPS) ─► campusguard-nids server ─► SQLite ─► dashboard / e-mail
 ```
 
 ## What is in the box
@@ -27,13 +27,13 @@ with campus context, a triage dashboard, e-mail alerts and an installer.
 |---|---|---|
 | Campus signatures | `policy/campus-local.rules` | 24 campus rules plus one pass rule: brute force, scans, SQLi/XSS/traversal against the portal and LMS, Log4j, Shellshock, phishing domains, P2P, crypto-mining, cleartext passwords |
 | Tuning files | `policy/disable.conf`, `enable.conf`, `modify.conf`, `threshold.config` | Standard suricata-update and Suricata tuning files |
-| Suricata settings | `suricata/campus-nids.yaml` | Campus address groups (`$HOME_NET`, `$WEB_SERVERS`, …), AF_PACKET capture, EVE JSON output, alert-only PCAP |
-| Rule linter | `campus_nids/rulelint.py` | Parses Snort/Suricata rule syntax and blocks broken rules before they reach a sensor |
-| Rule manager | `campus_nids/rulemgr.py` | Pull policy → lint → `suricata-update` → `suricata -T` → archive → install → live reload; rollback |
-| Sensor agent | `campus_nids/agent.py` | Follows `eve.json` (survives log rotation), ships alerts and stats, never loses events during outages |
-| Enrichment | `campus_nids/enrich.py` | Maps IPs to campus zones and named hosts; raises priority for attacks on critical zones |
-| Central server | `campus_nids/web/` | Sensor API (token-authenticated) and the SOC dashboard: overview, alert triage, notes, suppression, rule editing, sensor health, users, audit log |
-| Notifications | `campus_nids/notifier.py` | E-mail for high-priority alerts, at most one per signature and source every 30 minutes |
+| Suricata settings | `suricata/campusguard-nids.yaml` | Campus address groups (`$HOME_NET`, `$WEB_SERVERS`, …), AF_PACKET capture, EVE JSON output, alert-only PCAP |
+| Rule linter | `campusguard_nids/rulelint.py` | Parses Snort/Suricata rule syntax and blocks broken rules before they reach a sensor |
+| Rule manager | `campusguard_nids/rulemgr.py` | Pull policy → lint → `suricata-update` → `suricata -T` → archive → install → live reload; rollback |
+| Sensor agent | `campusguard_nids/agent.py` | Follows `eve.json` (survives log rotation), ships alerts and stats, never loses events during outages |
+| Enrichment | `campusguard_nids/enrich.py` | Maps IPs to campus zones and named hosts; raises priority for attacks on critical zones |
+| Central server | `campusguard_nids/web/` | Sensor API (token-authenticated) and the SOC dashboard: overview, alert triage, notes, suppression, rule editing, sensor health, users, audit log |
+| Notifications | `campusguard_nids/notifier.py` | E-mail for high-priority alerts, at most one per signature and source every 30 minutes |
 | Deployment | `deploy/` | Ubuntu installer, systemd services and timers, nginx HTTPS, NIC tuning |
 | Detection tests | `tools/make_test_pcaps.py`, `tests/pcaps/`, `deploy/verify-rules.sh` | One attack capture per campus signature, replayed through Suricata to prove each rule fires |
 
@@ -71,10 +71,10 @@ sudo ./deploy/install.sh server
 ```
 
 This installs nginx with HTTPS, the dashboard service and a daily retention clean-up. It
-generates a secret key and one token per sensor in `/etc/campus-nids/campus-nids.yaml`, and
+generates a secret key and one token per sensor in `/etc/campusguard-nids/campusguard-nids.yaml`, and
 asks for the first admin account. Then edit `zones:` and `assets:` to match the campus IP
-plan, plus `notify.email` (keep the SMTP password in `/etc/campus-nids/secrets.env` as
-`CAMPUS_NIDS_SMTP_PASSWORD=...`).
+plan, plus `notify.email` (keep the SMTP password in `/etc/campusguard-nids/secrets.env` as
+`CAMPUSGUARD_NIDS_SMTP_PASSWORD=...`).
 
 **2. Each sensor**
 
@@ -87,7 +87,7 @@ sudo SENSOR_NAME=S2-DATACENTRE SERVER_URL=https://nids.campus.local \
      SERVER_CA=/path/to/server.crt ./deploy/install.sh sensor ens1f0
 ```
 
-This installs Suricata from the OISF stable repository, applies `campus-nids.yaml`, turns
+This installs Suricata from the OISF stable repository, applies `campusguard-nids.yaml`, turns
 off NIC offloads, downloads ET Open plus the campus rules, and starts the agent and the
 15-minute rule sync.
 
@@ -97,7 +97,7 @@ For a small campus or a lab, run both roles on one machine:
 **3. Prove detection works**
 
 ```bash
-sudo /opt/campus-nids/verify-rules.sh
+sudo /opt/campusguard-nids/verify-rules.sh
 ```
 
 Each campus signature is tested against its attack capture, and each one should report
@@ -122,11 +122,11 @@ sensors within 15 minutes.
 ### Day-to-day commands
 
 ```bash
-campus-nids rules sync --force     # on a sensor: rebuild now (also re-downloads ET rules)
-campus-nids rules rollback         # on a sensor: go back to the previous ruleset
-campus-nids rules lint --file /etc/campus-nids/policy/campus-local.rules
-campus-nids create-user jdoe --role analyst
-journalctl -u campus-nids-agent -u campus-nids-rules -u suricata -f
+campusguard-nids rules sync --force     # on a sensor: rebuild now (also re-downloads ET rules)
+campusguard-nids rules rollback         # on a sensor: go back to the previous ruleset
+campusguard-nids rules lint --file /etc/campusguard-nids/policy/campus-local.rules
+campusguard-nids create-user jdoe --role analyst
+journalctl -u campusguard-nids-agent -u campusguard-nids-rules -u suricata -f
 ```
 
 ## Security of the system itself

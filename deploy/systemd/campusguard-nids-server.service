@@ -1,0 +1,21 @@
+[Unit]
+Description=CampusGuard NIDS central server (dashboard + sensor API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=campusguard-nids
+Group=campusguard-nids
+Environment=CAMPUSGUARD_NIDS_CONFIG=/etc/campusguard-nids/campusguard-nids.yaml
+EnvironmentFile=-/etc/campusguard-nids/secrets.env
+ExecStart=/opt/campusguard-nids/venv/bin/campusguard-nids server
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/campusguard-nids /etc/campusguard-nids/policy
+
+[Install]
+WantedBy=multi-user.target

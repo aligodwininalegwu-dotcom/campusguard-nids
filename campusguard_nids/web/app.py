@@ -21,7 +21,7 @@ from ..db import STATUSES, Database
 from ..enrich import PRIORITY_LABELS, ZoneMap, enrich_alert
 from ..notifier import EmailNotifier
 
-log = logging.getLogger("campus_nids.web")
+log = logging.getLogger("campusguard_nids.web")
 
 STALE_SECONDS = 300
 LOGIN_LIMIT = (5, 300)        # 5 failed logins per 5 minutes per client
@@ -31,7 +31,7 @@ def create_app(cfg):
     app = Flask(__name__)
     scfg = cfg["server"]
     if not scfg.get("secret_key") or scfg["secret_key"].startswith("CHANGE"):
-        raise SystemExit("server.secret_key is not set in campus-nids.yaml (use: campus-nids gen-token)")
+        raise SystemExit("server.secret_key is not set in campusguard-nids.yaml (use: campusguard-nids gen-token)")
     app.config.update(
         SECRET_KEY=scfg["secret_key"],
         SESSION_COOKIE_HTTPONLY=True,
@@ -48,7 +48,7 @@ def create_app(cfg):
     tokens = {name: str(tok) for name, tok in (scfg.get("sensor_tokens") or {}).items()}
     failed_logins = defaultdict(list)
 
-    app.extensions["campus_nids"] = {"db": db, "cfg": cfg}
+    app.extensions["campusguard_nids"] = {"db": db, "cfg": cfg}
 
     # ---------------------------------------------------------------- helpers
     @app.context_processor
@@ -252,7 +252,7 @@ def create_app(cfg):
             writer.writerow({k: _csv_safe(v) for k, v in row.items()})
         db.audit(g.user["username"], "export-csv", json.dumps(_filters()))
         return Response(buf.getvalue(), mimetype="text/csv",
-                        headers={"Content-Disposition": "attachment; filename=campus-nids-alerts.csv"})
+                        headers={"Content-Disposition": "attachment; filename=campusguard-nids-alerts.csv"})
 
     @app.post("/alerts/status")
     @login_required

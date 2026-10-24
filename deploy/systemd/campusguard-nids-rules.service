@@ -4,6 +4,6 @@ After=suricata.service network-online.target
 
 [Service]
 Type=oneshot
-Environment=CAMPUS_NIDS_CONFIG=/etc/campus-nids/campus-nids.yaml
-ExecStart=/opt/campus-nids/venv/bin/campus-nids rules sync
+Environment=CAMPUSGUARD_NIDS_CONFIG=/etc/campusguard-nids/campusguard-nids.yaml
+ExecStart=/opt/campusguard-nids/venv/bin/campusguard-nids rules sync
 Nice=10

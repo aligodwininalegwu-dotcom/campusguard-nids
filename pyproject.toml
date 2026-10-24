@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "campus-nids"
+name = "campusguard-nids"
 version = "1.0.0"
 description = "Signature-based network intrusion detection system for university campus networks (Suricata-based)"
 requires-python = ">=3.10"
@@ -14,13 +14,13 @@ test = ["pytest>=8"]
 pcap = ["scapy>=2.5"]
 
 [project.scripts]
-campus-nids = "campus_nids.cli:main"
+campusguard-nids = "campusguard_nids.cli:main"
 
 [tool.setuptools]
-packages = ["campus_nids", "campus_nids.web"]
+packages = ["campusguard_nids", "campusguard_nids.web"]
 
 [tool.setuptools.package-data]
-"campus_nids.web" = ["templates/*.html", "static/*"]
+"campusguard_nids.web" = ["templates/*.html", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -7,7 +7,7 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 PCAPS="${PCAPS:-$HERE/tests/pcaps}"
-RULES="${RULES:-/etc/campus-nids/policy/campus-local.rules}"
+RULES="${RULES:-/etc/campusguard-nids/policy/campus-local.rules}"
 [ -f "$RULES" ] || RULES="$HERE/policy/campus-local.rules"
 CONF="${CONF:-/etc/suricata/suricata.yaml}"
 WORK="$(mktemp -d)"

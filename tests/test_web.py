@@ -3,8 +3,8 @@ import re
 import pytest
 from werkzeug.security import generate_password_hash
 
-from campus_nids import demo, policy
-from campus_nids.web.app import create_app
+from campusguard_nids import demo, policy
+from campusguard_nids.web.app import create_app
 
 from conftest import alert_event
 
@@ -14,7 +14,7 @@ AUTH = {"Authorization": "Bearer tok-edge", "X-Sensor": "S1-EDGE"}
 @pytest.fixture
 def app(cfg):
     app = create_app(cfg)
-    db = app.extensions["campus_nids"]["db"]
+    db = app.extensions["campusguard_nids"]["db"]
     db.add_user("admin", generate_password_hash("correct-horse-1"), "admin")
     db.add_user("analyst", generate_password_hash("correct-horse-2"), "analyst")
     return app
@@ -45,7 +45,7 @@ def test_ingest_stores_alerts_and_stats(app):
               {"event_type": "stats", "stats": {"capture": {"kernel_packets": 1000, "kernel_drops": 0}}}]
     resp = c.post("/api/ingest", json={"events": events, "agent_version": "1.0.0"}, headers=AUTH)
     assert resp.get_json() == {"ok": True, "alerts": 2}
-    db = app.extensions["campus_nids"]["db"]
+    db = app.extensions["campusguard_nids"]["db"]
     total, rows = db.query_alerts()
     assert total == 2
     assert {r["src_zone"] for r in rows} == {"External", "Residence Halls"}
@@ -58,7 +58,7 @@ def test_policy_api_serves_bundle(app):
     assert "sid:1000010" in body["files"]["campus-local.rules"] and len(body["version"]) == 16
     c.post("/api/rules-status", json={"policy_version": body["version"], "status": "ok", "message": "applied"},
            headers=AUTH)
-    assert app.extensions["campus_nids"]["db"].sensors()[0]["rules_status"] == "ok"
+    assert app.extensions["campusguard_nids"]["db"].sensors()[0]["rules_status"] == "ok"
 
 
 def test_pages_need_login(app):
@@ -92,7 +92,7 @@ def test_full_triage_flow(app, cfg):
     # POST without CSRF token is refused
     assert c.post(f"/alerts/{alert_id}", data={"status": "resolved"}).status_code == 400
     c.post(f"/alerts/{alert_id}", data={"status": "resolved", "note": "checked, benign", "csrf_token": token})
-    db = app.extensions["campus_nids"]["db"]
+    db = app.extensions["campusguard_nids"]["db"]
     alert, notes = db.get_alert(alert_id)
     assert alert["status"] == "resolved" and notes[0]["text"] == "checked, benign"
     c.post("/tuning/suppress", data={"sid": alert["sid"], "track": "by_src", "ip": alert["src_ip"],

@@ -1,5 +1,5 @@
-from campus_nids.db import Database
-from campus_nids.enrich import ZoneMap, campus_priority, enrich_alert, normalize_ts
+from campusguard_nids.db import Database
+from campusguard_nids.enrich import ZoneMap, campus_priority, enrich_alert, normalize_ts
 
 from conftest import alert_event
 

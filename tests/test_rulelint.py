@@ -1,6 +1,6 @@
 import os
 
-from campus_nids import rulelint
+from campusguard_nids import rulelint
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -42,7 +42,7 @@ def test_lint_catches_common_mistakes():
 def test_shipped_campus_rules_are_clean():
     with open(os.path.join(ROOT, "policy", "campus-local.rules"), encoding="utf-8") as fh:
         text = fh.read()
-    known = rulelint.vars_from_suricata_yaml(os.path.join(ROOT, "suricata", "campus-nids.yaml"))
+    known = rulelint.vars_from_suricata_yaml(os.path.join(ROOT, "suricata", "campusguard-nids.yaml"))
     rules, issues = rulelint.lint(text, known_vars=known)
     errors = [i for i in issues if i.level == "error"]
     assert errors == []

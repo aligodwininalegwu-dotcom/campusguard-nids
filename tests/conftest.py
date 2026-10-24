@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 @pytest.fixture
 def cfg(tmp_path):
     """A complete config pointing every path into a temp folder."""
-    with open(os.path.join(ROOT, "config", "campus-nids.yaml"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, "config", "campusguard-nids.yaml"), encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
     policy_dir = tmp_path / "policy"
     shutil.copytree(os.path.join(ROOT, "policy"), policy_dir)
@@ -21,9 +21,9 @@ def cfg(tmp_path):
     data["rules"].update(local_policy_dir=str(tmp_path / "sensor-policy"),
                          live_rules_dir=str(tmp_path / "live"), archive_dir=str(tmp_path / "archive"),
                          suricata_conf=str(tmp_path / "suricata.yaml"))
-    path = tmp_path / "campus-nids.yaml"
+    path = tmp_path / "campusguard-nids.yaml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
-    from campus_nids import config
+    from campusguard_nids import config
     return config.load(str(path))
 
 

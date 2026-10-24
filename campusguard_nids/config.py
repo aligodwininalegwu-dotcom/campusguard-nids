@@ -1,19 +1,19 @@
-"""Loads campus-nids.yaml and fills in defaults."""
+"""Loads campusguard-nids.yaml and fills in defaults."""
 
 import copy
 import os
 
 import yaml
 
-DEFAULT_PATH = "/etc/campus-nids/campus-nids.yaml"
+DEFAULT_PATH = "/etc/campusguard-nids/campusguard-nids.yaml"
 
 DEFAULTS = {
     "server": {
         "bind": "127.0.0.1",
         "port": 5000,
         "secret_key": None,
-        "database": "/var/lib/campus-nids/nids.db",
-        "policy_dir": "/etc/campus-nids/policy",
+        "database": "/var/lib/campusguard-nids/nids.db",
+        "policy_dir": "/etc/campusguard-nids/policy",
         "alert_retention_days": 365,
         "stats_retention_days": 90,
         "sensor_tokens": {},
@@ -24,7 +24,7 @@ DEFAULTS = {
         "api_token": "",
         "verify_tls": True,
         "eve_file": "/var/log/suricata/eve.json",
-        "state_file": "/var/lib/campus-nids/agent.state",
+        "state_file": "/var/lib/campusguard-nids/agent.state",
         "batch_size": 200,
         "poll_seconds": 1.0,
         "forward_event_types": ["alert", "stats"],
@@ -34,9 +34,9 @@ DEFAULTS = {
         "suricata_update_bin": "suricata-update",
         "suricatasc_bin": "suricatasc",
         "suricata_conf": "/etc/suricata/suricata.yaml",
-        "local_policy_dir": "/var/lib/campus-nids/policy",
+        "local_policy_dir": "/var/lib/campusguard-nids/policy",
         "live_rules_dir": "/var/lib/suricata/rules",
-        "archive_dir": "/var/lib/campus-nids/rule-archive",
+        "archive_dir": "/var/lib/campusguard-nids/rule-archive",
         "keep_archives": 14,
         "sources": ["et/open"],
         "full_update_hours": 24,
@@ -58,8 +58,8 @@ def _merge(base, override):
 
 
 def load(path=None):
-    """Load the config file. CAMPUS_NIDS_CONFIG overrides the default path."""
-    path = path or os.environ.get("CAMPUS_NIDS_CONFIG", DEFAULT_PATH)
+    """Load the config file. CAMPUSGUARD_NIDS_CONFIG overrides the default path."""
+    path = path or os.environ.get("CAMPUSGUARD_NIDS_CONFIG", DEFAULT_PATH)
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh) or {}
     cfg = _merge(DEFAULTS, data)

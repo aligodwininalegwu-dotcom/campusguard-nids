@@ -1,7 +1,7 @@
 import json
 import os
 
-from campus_nids.agent import EveTailer
+from campusguard_nids.agent import EveTailer
 
 from conftest import alert_event
 

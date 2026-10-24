@@ -1,4 +1,4 @@
-"""Command line entry point:  campus-nids <command> [options]
+"""Command line entry point:  campusguard-nids <command> [options]
 
 Central server:  init-db | create-user | server | purge | gen-token
 Sensor:          agent | rules sync | rules rollback | rules setup
@@ -30,10 +30,10 @@ def cmd_create_user(args):
     from werkzeug.security import generate_password_hash
     from .db import Database
     cfg = _cfg(args)
-    password = os.environ.get("CAMPUS_NIDS_NEW_PASSWORD") or getpass.getpass(f"Password for {args.username}: ")
+    password = os.environ.get("CAMPUSGUARD_NIDS_NEW_PASSWORD") or getpass.getpass(f"Password for {args.username}: ")
     if len(password) < 10:
         sys.exit("password must be at least 10 characters")
-    if not os.environ.get("CAMPUS_NIDS_NEW_PASSWORD") and getpass.getpass("Repeat password: ") != password:
+    if not os.environ.get("CAMPUSGUARD_NIDS_NEW_PASSWORD") and getpass.getpass("Repeat password: ") != password:
         sys.exit("passwords do not match")
     db = Database(cfg["server"]["database"])
     db.init()
@@ -52,8 +52,8 @@ def cmd_server(args):
         app.run(host=host, port=port, debug=False)
         return
     from waitress import serve
-    logging.getLogger("campus_nids").info("dashboard on http://%s:%s", host, port)
-    serve(app, host=host, port=port, threads=8, ident="campus-nids")
+    logging.getLogger("campusguard_nids").info("dashboard on http://%s:%s", host, port)
+    serve(app, host=host, port=port, threads=8, ident="campusguard-nids")
 
 
 def cmd_purge(args):
@@ -88,7 +88,7 @@ def cmd_rules(args):
     try:
         if args.action == "setup":
             mgr.setup_sources()
-            print("rule sources enabled; now run: campus-nids rules sync --force")
+            print("rule sources enabled; now run: campusguard-nids rules sync --force")
         elif args.action == "sync":
             status, version = mgr.sync(client, force=args.force)
             print(f"policy {version}: {status}")
@@ -135,8 +135,8 @@ def cmd_demo_live(args):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="campus-nids", description="Campus signature-based NIDS")
-    p.add_argument("-c", "--config", help="config file (default $CAMPUS_NIDS_CONFIG or /etc/campus-nids/campus-nids.yaml)")
+    p = argparse.ArgumentParser(prog="campusguard-nids", description="Campus signature-based NIDS")
+    p.add_argument("-c", "--config", help="config file (default $CAMPUSGUARD_NIDS_CONFIG or /etc/campusguard-nids/campusguard-nids.yaml)")
     p.add_argument("-v", "--verbose", action="store_true")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="command", required=True)

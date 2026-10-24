@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from campus_nids import policy
-from campus_nids.rulemgr import RuleError, RuleManager
+from campusguard_nids import policy
+from campusguard_nids.rulemgr import RuleError, RuleManager
 
 
 class FakeSuricata:

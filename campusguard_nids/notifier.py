@@ -9,7 +9,7 @@ from email.message import EmailMessage
 
 from .enrich import PRIORITY_LABELS
 
-log = logging.getLogger("campus_nids.notify")
+log = logging.getLogger("campusguard_nids.notify")
 
 
 class EmailNotifier:

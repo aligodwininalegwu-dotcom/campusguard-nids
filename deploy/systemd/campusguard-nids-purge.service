@@ -1,0 +1,8 @@
+[Unit]
+Description=CampusGuard NIDS - delete alerts past the retention period
+
+[Service]
+Type=oneshot
+User=campusguard-nids
+Environment=CAMPUSGUARD_NIDS_CONFIG=/etc/campusguard-nids/campusguard-nids.yaml
+ExecStart=/opt/campusguard-nids/venv/bin/campusguard-nids purge

@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "campus-nids-server",
+      "name": "campusguard-nids-server",
       "runtimeExecutable": ".venv\\Scripts\\python.exe",
-      "runtimeArgs": ["-m", "campus_nids.cli", "-c", "config\\dev.yaml", "server"],
+      "runtimeArgs": ["-m", "campusguard_nids.cli", "-c", "config\\dev.yaml", "server"],
       "port": 5000
     }
   ]

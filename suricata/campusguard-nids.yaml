@@ -2,7 +2,7 @@
 ---
 # CampusGuard NIDS overrides for Suricata. install.sh adds this line to the END of
 # /etc/suricata/suricata.yaml so these values win over the packaged defaults:
-#     include: /etc/suricata/campus-nids.yaml
+#     include: /etc/suricata/campusguard-nids.yaml
 # Check the merged result with:  suricata --dump-config | grep -E 'HOME_NET|af-packet'
 
 vars:

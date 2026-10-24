@@ -15,7 +15,7 @@ import urllib.request
 
 from . import __version__
 
-log = logging.getLogger("campus_nids.agent")
+log = logging.getLogger("campusguard_nids.agent")
 
 
 class EveTailer:

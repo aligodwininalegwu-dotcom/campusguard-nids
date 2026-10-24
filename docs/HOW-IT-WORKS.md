@@ -74,7 +74,7 @@ Read left to right:
 - **alert**: raise an alarm. A passive IDS never drops traffic.
 - **http**: an HTTP rule.
 - **$EXTERNAL_NET any -> $WEB_SERVERS any**: from anywhere outside the campus to one of
-  our web servers. Those variables are defined once in `suricata/campus-nids.yaml`, so the
+  our web servers. Those variables are defined once in `suricata/campusguard-nids.yaml`, so the
   rule cannot fire on random traffic between two student laptops.
 - The **options** in brackets are checked one by one. All of them must match.
 
@@ -93,7 +93,7 @@ conversation are also saved. That is the evidence.
 
 ### 5. The agent ships it to the central server
 
-On the same sensor, `campus-nids agent` is reading `eve.json` the way `tail -f` would. It
+On the same sensor, `campusguard-nids agent` is reading `eve.json` the way `tail -f` would. It
 picks up the new line, waits until the line is complete, and sends it with other recent
 events to the central server over HTTPS. The request carries the sensor's own secret token.
 
@@ -106,7 +106,7 @@ new one.
 ### 6. The server adds campus context (enrichment)
 
 The API (`/api/ingest`) checks the token, then `enrich.py` looks the addresses up in the
-campus map in `campus-nids.yaml`:
+campus map in `campusguard-nids.yaml`:
 
 | Address | Zone | Host |
 |---|---|---|
@@ -153,7 +153,7 @@ own authorised vulnerability scanner. The admin opens one of those alerts and cl
 **Suppress sid 1000001 for source 10.10.99.10**, with the reason "Authorised scanner,
 ICT-SEC". That writes a line to `threshold.config`, stamped with the user, date and reason.
 
-Within 15 minutes, every sensor's `campus-nids rules sync` notices that the policy version
+Within 15 minutes, every sensor's `campusguard-nids rules sync` notices that the policy version
 changed and runs this pipeline:
 
 ```
@@ -164,7 +164,7 @@ download policy ─► lint campus rules ─► suricata-update (ET Open + campu
 ```
 
 If anything fails (a typo in a rule, a bad download), the old rules stay live, the sensor
-reports "failed", and the Sensors page turns red. `campus-nids rules rollback` goes back one
+reports "failed", and the Sensors page turns red. `campusguard-nids rules rollback` goes back one
 version. Once a day the same pipeline also downloads fresh Emerging Threats rules, so new
 public threats are covered without anyone lifting a finger.
 
@@ -172,13 +172,13 @@ public threats are covered without anyone lifting a finger.
 
 | Classic NIDS component | Where it is in this system |
 |---|---|
-| Packet acquisition | TAP/SPAN → capture NIC → AF_PACKET (`suricata/campus-nids.yaml`, `campus-nids-nic@.service`) |
+| Packet acquisition | TAP/SPAN → capture NIC → AF_PACKET (`suricata/campusguard-nids.yaml`, `campusguard-nids-nic@.service`) |
 | Packet decoder | Suricata decoder (Ethernet, VLAN, IPv4/6, TCP/UDP, tunnels) |
 | Preprocessors | Suricata defragmentation, stream reassembly, HTTP/DNS/TLS parsers and normalisation |
 | Detection engine | Suricata multi-pattern + rule matching against ET Open + `policy/campus-local.rules` |
 | Logging / alerting | EVE JSON + conditional PCAP → `agent.py` → `/api/ingest` → database, `notifier.py` |
 | Rule management | `rulelint.py` + `rulemgr.py` + `policy.py` + systemd timer |
-| Management console | `campus_nids/web/`: dashboard, alerts, sensors, rules, users, audit |
+| Management console | `campusguard_nids/web/`: dashboard, alerts, sensors, rules, users, audit |
 | SIEM integration (optional) | Point Filebeat at the same `eve.json`, or export CSV |
 
 ## Questions a defence panel will probably ask
