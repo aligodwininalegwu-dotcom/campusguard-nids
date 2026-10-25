@@ -32,6 +32,9 @@
   </form>
 </header>
 {% endif %}
+{% if demo %}
+<div class="demo-banner">Public demonstration · all alerts are synthetic sample data, not real campus traffic · changes reset automatically</div>
+{% endif %}
 <main class="{% block mainclass %}page{% endblock %}">
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}

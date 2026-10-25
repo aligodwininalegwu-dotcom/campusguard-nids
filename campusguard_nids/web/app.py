@@ -54,7 +54,7 @@ def create_app(cfg):
     @app.context_processor
     def inject():
         return {"user": g.get("user"), "version": __version__, "PRIORITY_LABELS": PRIORITY_LABELS,
-                "csrf_token": session.get("csrf"), "STATUSES": STATUSES}
+                "csrf_token": session.get("csrf"), "STATUSES": STATUSES, "demo": scfg.get("demo")}
 
     @app.template_filter("shortts")
     def shortts(value):

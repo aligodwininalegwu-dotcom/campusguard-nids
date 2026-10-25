@@ -1,0 +1,40 @@
+import re
+from datetime import datetime, timedelta, timezone
+
+from campusguard_nids import demo_site
+from campusguard_nids.enrich import ZoneMap
+
+
+def test_public_demo_site(tmp_path, monkeypatch):
+    monkeypatch.setattr(demo_site.tempfile, "gettempdir", lambda: str(tmp_path))
+    app = demo_site.create_demo_app()
+    c = app.test_client()
+    page = c.get("/login").get_data(as_text=True)
+    assert "synthetic sample data" in page and "campusguard-demo" in page
+    token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+    resp = c.post("/login", data={"username": "demo", "password": "campusguard-demo", "csrf_token": token})
+    assert resp.status_code == 302
+    dash = c.get("/").get_data(as_text=True)
+    assert "4/4" in dash                       # four healthy demo sensors
+    assert c.get("/sensors").status_code == 200
+    assert c.get("/users").status_code == 403   # demo account cannot manage users
+    # the hosted demo accepts no sensor data
+    assert c.post("/api/ingest", json={"events": []}, headers={"X-Sensor": "S1-EDGE",
+                  "Authorization": "Bearer dev-token-edge"}).status_code == 401
+    db = app.extensions["campusguard_nids"]["db"]
+    total, _ = db.query_alerts(limit=1)
+    assert 900 <= total <= 940                 # seed data plus any "live" top-up
+    assert db.query_alerts(status="resolved", limit=1)[0] > 300
+
+
+def test_top_up_adds_alerts_for_the_gap(tmp_path, monkeypatch):
+    monkeypatch.setattr(demo_site.tempfile, "gettempdir", lambda: str(tmp_path))
+    cfg = demo_site.demo_config()
+    db = demo_site.build(cfg)
+    zones = ZoneMap(cfg["zones"], cfg["assets"])
+    rules = cfg["server"]["policy_dir"] + "/campus-local.rules"
+    before = db.query_alerts(limit=1)[0]
+    later = datetime.now(timezone.utc) + timedelta(hours=2)
+    added = demo_site.top_up(cfg, db, zones, rules, now=later)
+    assert 10 <= added <= 40
+    assert db.query_alerts(limit=1)[0] == before + added

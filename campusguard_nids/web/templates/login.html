@@ -10,6 +10,9 @@
   <label>Username <input name="username" autocomplete="username" required autofocus></label>
   <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
   <button class="primary">Sign in</button>
+  {% if demo %}
+  <p class="demo-creds">Demo login - username <b class="mono">{{ demo.username }}</b>, password <b class="mono">{{ demo.password }}</b></p>
+  {% endif %}
   <p class="muted small">Authorised ICT staff only. All actions are logged.</p>
 </form>
 {% endblock %}
