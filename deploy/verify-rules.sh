@@ -22,6 +22,16 @@ for pcap in "$PCAPS"/*.pcap; do
   # -k none: ignore checksums; --runmode single keeps flows deterministic.
   suricata -c "$CONF" -S "$RULES" -r "$pcap" -l "$out" -k none --runmode single \
            --set threshold-file=/dev/null --set outputs.0.fast.enabled=yes >"$out/run.log" 2>&1
+  if [ "$sid" = "0000000" ]; then
+    # normal traffic: passes only when no campus signature fired at all
+    fired="$(grep -o '\[1:1[0-9]*:' "$out/fast.log" 2>/dev/null | sort -u | tr '\n' ' ')"
+    if [ -z "$fired" ]; then
+      printf "%-34s \e[32m%-8s\e[0m %s\n" "$name" "PASS" "no alerts on normal traffic"; pass=$((pass+1))
+    else
+      printf "%-34s \e[31m%-8s\e[0m %s\n" "$name" "FAIL" "false alarm(s): $fired"; fail=$((fail+1)); trap - EXIT
+    fi
+    continue
+  fi
   if grep -q "\"signature_id\":$sid," "$out/eve.json" 2>/dev/null || grep -q "\[1:$sid:" "$out/fast.log" 2>/dev/null; then
     printf "%-34s \e[32m%-8s\e[0m %s\n" "$name" "PASS" "sid $sid fired"; pass=$((pass+1))
   else

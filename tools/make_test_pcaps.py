@@ -96,7 +96,25 @@ def exe_download(client, server):
     return tcp_session(client, server, 41000, 80, req, resp)
 
 
+def benign_traffic():
+    """Ordinary campus activity. No campus signature may fire on any of it."""
+    pkts = []
+    pkts += http_get(STUDENT, WEB, "/results.php?matric=CSC%2F2021%2F014", sport=46001, t0=1.0)
+    pkts += http_get(STAFF, WEB, "/news/2026/convocation-select-committee-union-meeting", sport=46002, t0=2.0)
+    pkts += http_get(STUDENT, "198.51.100.20", "/search?q=how+to+select+a+union+type+in+C", host="docs.example", sport=46003, t0=3.0)
+    pkts += http_post(STUDENT, LMS, "/login/index.php", "username=csc2021014&password=Secret123",
+                      host="elearning.campus.example", sport=46004, t0=4.0)
+    pkts += http_get(STUDENT, LMS, "/course/view.php?id=42", host="elearning.campus.example", sport=46005, t0=5.0)
+    pkts += dns_query(STUDENT, "elearning.campus.example", t0=6.0)
+    pkts += dns_query(STAFF, "www.google.com", t0=6.1)
+    pkts += tls_client_hello(STUDENT, "198.51.100.30", "outlook.office365.com")
+    pkts += syns(STAFF, WEB, 22, 2, t0=8.0)                     # an admin's normal SSH login
+    pkts += [IP(src=STAFF, dst=DNS_SRV) / ICMP(type=8, id=9, seq=i) for i in range(4)]  # ping 4 times
+    return pkts
+
+
 CASES = {
+    "0000000_benign_traffic": benign_traffic(),
     "1000001_ssh_bruteforce": syns(ATTACKER, WEB, 22, 12),
     "1000002_rdp_bruteforce": syns(ATTACKER, "10.40.2.15", 3389, 16),
     "1000003_xmas_scan": [IP(src=ATTACKER, dst=LMS) / TCP(sport=40404, dport=80, flags="FPU")],
@@ -130,15 +148,22 @@ CASES = {
 }
 
 
-def main(out_dir):
+def main(out_dir, base_time=0.0):
+    """base_time shifts every packet (e.g. to 'now') so a demo replay shows
+    up in the dashboard's recent-time views; the shipped test files use 0."""
     os.makedirs(out_dir, exist_ok=True)
-    for name, pkts in CASES.items():
+    for n, (name, pkts) in enumerate(CASES.items()):
         for i, p in enumerate(pkts):
             if not getattr(p, "time", None) or p.time < 1:
                 p.time = 1.0 + i * 0.01
-        wrpcap(os.path.join(out_dir, name + ".pcap"), pkts)
+        shifted = [p.copy() for p in pkts]
+        for orig, p in zip(pkts, shifted):
+            p.time = float(orig.time) + base_time + n * 60
+        wrpcap(os.path.join(out_dir, name + ".pcap"), shifted)
     print(f"wrote {len(CASES)} capture files to {out_dir}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "tests/pcaps")
+    import time
+    args = [a for a in sys.argv[1:] if a != "--now"]
+    main(args[0] if args else "tests/pcaps", time.time() - 3600 if "--now" in sys.argv else 0.0)

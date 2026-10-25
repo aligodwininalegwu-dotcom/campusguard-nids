@@ -87,7 +87,7 @@ outputs:
         - dns
         - tls:
             extended: yes
-        - fileinfo
+        - files            # written to eve.json as event_type "fileinfo"
         - stats:
             totals: yes
             threads: no
