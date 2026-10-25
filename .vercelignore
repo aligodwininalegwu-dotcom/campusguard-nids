@@ -1,0 +1,8 @@
+.venv
+var
+tests
+tools
+deploy
+docs
+scripts
+*.pcap
