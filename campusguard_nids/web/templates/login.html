@@ -15,4 +15,10 @@
   {% endif %}
   <p class="muted small">Authorised ICT staff only. All actions are logged.</p>
 </form>
+{% if demo %}
+<form method="post" action="{{ url_for('demo_login') }}" class="demo-enter">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="primary">View the demo &rarr;</button>
+</form>
+{% endif %}
 {% endblock %}

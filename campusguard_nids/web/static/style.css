@@ -118,6 +118,9 @@ button.link { background: none; border: 0; padding: 0; color: var(--brand); }
 .login-card p { margin: 0; }
 
 .demo-banner { background: var(--med-bg); color: var(--med); text-align: center; font-size: 12.5px; padding: 6px 16px; border-bottom: 1px solid var(--line); }
+main.login { grid-auto-rows: min-content; align-content: center; gap: 12px; }
+.demo-enter { width: 100%; max-width: 360px; }
+.demo-enter button { width: 100%; padding: 11px; font-size: 15px; }
 .demo-creds { background: var(--info-bg); color: var(--info); border-radius: 7px; padding: 8px 10px; font-size: 13px; }
 .flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; border: 1px solid var(--line); background: var(--card); }
 .flash.ok { border-color: var(--low); color: var(--low); }

@@ -200,6 +200,18 @@ def create_app(cfg):
         session.setdefault("csrf", secrets.token_urlsafe(32))
         return render_template("login.html")
 
+    @app.post("/demo-login")
+    def demo_login():
+        """Public demo only: one click signs the visitor in as the demo account."""
+        demo = scfg.get("demo")
+        user = db.get_user(demo["username"]) if demo else None
+        if not user:
+            abort(404)
+        session.clear()
+        session["user"] = user["username"]
+        session["csrf"] = secrets.token_urlsafe(32)
+        return redirect(url_for("dashboard"))
+
     @app.post("/logout")
     def logout():
         if g.user:

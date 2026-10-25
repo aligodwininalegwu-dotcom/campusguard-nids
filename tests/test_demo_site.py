@@ -27,6 +27,25 @@ def test_public_demo_site(tmp_path, monkeypatch):
     assert db.query_alerts(status="resolved", limit=1)[0] > 300
 
 
+def test_one_click_demo_entry(tmp_path, monkeypatch):
+    monkeypatch.setattr(demo_site.tempfile, "gettempdir", lambda: str(tmp_path))
+    c = demo_site.create_demo_app().test_client()
+    page = c.get("/login").get_data(as_text=True)
+    assert "View the demo" in page
+    token = re.findall(r'name="csrf_token" value="([^"]+)"', page)[-1]
+    resp = c.post("/demo-login", data={"csrf_token": token})
+    assert resp.status_code == 302 and c.get("/").status_code == 200
+
+
+def test_demo_login_route_absent_outside_demo(cfg):
+    from campusguard_nids.web.app import create_app
+    c = create_app(cfg).test_client()
+    page = c.get("/login").get_data(as_text=True)
+    token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+    assert "View the demo" not in page
+    assert c.post("/demo-login", data={"csrf_token": token}).status_code == 404
+
+
 def test_top_up_adds_alerts_for_the_gap(tmp_path, monkeypatch):
     monkeypatch.setattr(demo_site.tempfile, "gettempdir", lambda: str(tmp_path))
     cfg = demo_site.demo_config()
