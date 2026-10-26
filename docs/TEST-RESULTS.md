@@ -1,6 +1,6 @@
 # CampusGuard NIDS - detection test results
 
-**Date:** 25 October 2026
+**Date:** 25 October 2026 (replay tests); 26 October 2026 (live test, below)
 **Engine:** Suricata 7.0.3 (Ubuntu 24.04 LTS package)
 **Test bed:** Ubuntu 24.04 on WSL1, Windows 11 Pro
 **Rule set:** `policy/campus-local.rules`, 25 campus rules
@@ -58,6 +58,37 @@ After the fixes, the 24 attack captures produce exactly **24 alerts**, one per a
 1. Suricata replayed all captures with current timestamps and wrote `eve.json`: 129 events, of which 26 were alerts before the duplicate fixes. The rest were HTTP, DNS, fileinfo and stats records.
 2. The CampusGuard agent, configured as sensor **S4-WIRELESS**, read `eve.json` and sent it to the central server over the token-authenticated API: `sent 51 events (26 alerts stored)`.
 3. The dashboard showed every alert with its campus zone, named host and campus priority. For example, *Cleartext FTP password sent to administrative network* (10.20.8.14 Academic Buildings → 10.40.1.20 **Administration**) was raised from Medium to **High** because the target zone is high-criticality.
+
+## Live (real-time) capture test
+
+**Date:** 26 October 2026
+**Engine:** Suricata 8.0.7 for Windows, with Npcap 1.90 (WinPcap-compatible mode)
+**Sensor:** a laptop's Wi-Fi adapter (Intel Dual Band Wireless-AC 8260, 10.224.211.176), listening to live traffic
+**Rules:** `policy/campus-local.rules`, with the campus network variables from `suricata/campusguard-nids.yaml`
+**Pipeline:** Suricata (live) → `eve.json` → CampusGuard agent (sensor S1-EDGE, polling every 1 s) → central server API → database and dashboard
+
+Three harmless actions were performed on the laptop while Suricata listened. The time of
+each action was recorded and compared with Suricata's detection time and the time the
+alert was stored by the central server.
+
+| Action on the laptop | Rule | Action (UTC) | Detected by Suricata | Stored in CampusGuard | Action → dashboard |
+|---|---|---|---|---|---|
+| DNS lookup of `univ-sso-login.example` (fake university SSO phishing domain) | 1000030 | 00:05:15.205 | 00:05:15.684 (+0.48 s) | 00:05:16.224 | **1.02 s** |
+| DNS lookup of `campusguardtest.onion` (Tor hidden service) | 1000033 | 00:05:18.064 | 00:05:18.160 (+0.10 s) | 00:05:18.398 | **0.33 s** |
+| HTTP POST with `password=` to `example.com` over plain HTTP | 1000044 | 00:05:20.553 | 00:05:21.579 (+1.03 s, includes the TCP connection) | 00:05:22.599 | **2.05 s** |
+
+**Result:** live detection works. Every action was detected as it crossed the network
+interface and appeared in the CampusGuard dashboard **within about 2 seconds**. Sensor
+health statistics also reached the server every 10 seconds.
+
+### Issue found and fixed during the live test
+
+One phishing lookup produced **4 alerts**, because Windows retries a DNS lookup that
+fails and asks for both IPv4 and IPv6 addresses. On a campus, one student clicking a
+phishing link would flood the team with duplicates. Rules 1000030 and 1000031 now use
+`threshold: type limit, track by_src, count 1, seconds 600` (rev 2). Re-tested live: two
+lookups (about 8 DNS queries) gave **1 alert**. The 25 replay tests still pass after the
+change.
 
 ## Software tests
 

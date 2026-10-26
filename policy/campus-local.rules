@@ -28,8 +28,8 @@ alert http any any -> $WEB_SERVERS any (msg:"CAMPUS EXPLOIT Shellshock function 
 
 # ---------------------------------------------------------- MALWARE / PHISHING / DNS
 # Replace the example domains with indicators from phishing reports to the helpdesk.
-alert dns $HOME_NET any -> any any (msg:"CAMPUS PHISHING DNS lookup of fake university SSO domain"; dns.query; content:"univ-sso-login.example"; nocase; endswith; classtype:social-engineering; metadata:campus_category phishing; sid:1000030; rev:1;)
-alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"CAMPUS PHISHING TLS session to credential-harvesting host"; flow:established,to_server; tls.sni; content:"portal-univ-verify.example"; nocase; endswith; classtype:social-engineering; metadata:campus_category phishing; sid:1000031; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"CAMPUS PHISHING DNS lookup of fake university SSO domain"; dns.query; content:"univ-sso-login.example"; nocase; endswith; threshold:type limit, track by_src, count 1, seconds 600; classtype:social-engineering; metadata:campus_category phishing; sid:1000030; rev:2;)
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"CAMPUS PHISHING TLS session to credential-harvesting host"; flow:established,to_server; tls.sni; content:"portal-univ-verify.example"; nocase; endswith; threshold:type limit, track by_src, count 1, seconds 600; classtype:social-engineering; metadata:campus_category phishing; sid:1000031; rev:2;)
 alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"CAMPUS MALWARE Windows executable downloaded over plain HTTP"; flow:established,to_client; file.data; content:"MZ"; depth:2; content:"This program cannot be run in DOS mode"; distance:0; threshold:type limit, track by_dst, count 1, seconds 600; classtype:policy-violation; priority:3; metadata:campus_category malware; sid:1000032; rev:1;)
 alert dns $HOME_NET any -> any any (msg:"CAMPUS POLICY DNS lookup of Tor .onion address"; dns.query; content:".onion"; nocase; endswith; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; priority:3; metadata:campus_category policy; sid:1000033; rev:1;)
 
