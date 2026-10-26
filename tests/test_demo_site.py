@@ -46,6 +46,18 @@ def test_demo_login_route_absent_outside_demo(cfg):
     assert c.post("/demo-login", data={"csrf_token": token}).status_code == 404
 
 
+def test_private_admin_needs_own_secret_key(tmp_path, monkeypatch):
+    monkeypatch.setattr(demo_site.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setenv("ADMIN_USERNAME", "owner")
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-long-password-1")
+    monkeypatch.delenv("DEMO_SECRET_KEY", raising=False)
+    db = demo_site.build(demo_site.demo_config())
+    assert db.get_user("owner") is None            # refused with the built-in key
+    monkeypatch.setenv("DEMO_SECRET_KEY", "x" * 40)
+    db = demo_site.build(demo_site.demo_config())
+    assert db.get_user("owner")["role"] == "admin"
+
+
 def test_top_up_adds_alerts_for_the_gap(tmp_path, monkeypatch):
     monkeypatch.setattr(demo_site.tempfile, "gettempdir", lambda: str(tmp_path))
     cfg = demo_site.demo_config()

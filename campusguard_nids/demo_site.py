@@ -8,6 +8,9 @@ synthetic events are shown - never real campus traffic.
 Environment variables:
     DEMO_SECRET_KEY   session signing key (set it in the host's settings)
     DEMO_PASSWORD     password of the public 'demo' account (default below)
+    ADMIN_USERNAME    optional private admin account for the owner; only
+    ADMIN_PASSWORD    created when DEMO_SECRET_KEY is also set, because a
+                      known signing key would let anyone forge its session
 """
 
 import os
@@ -98,6 +101,11 @@ def build(cfg):
     zones = ZoneMap(cfg["zones"], cfg["assets"])
     rules = os.path.join(cfg["server"]["policy_dir"], "campus-local.rules")
     db.add_user(DEMO_USER, generate_password_hash(os.environ.get("DEMO_PASSWORD", DEFAULT_PASSWORD)), "analyst")
+    admin_user = os.environ.get("ADMIN_USERNAME", "").strip()
+    admin_pass = os.environ.get("ADMIN_PASSWORD", "")
+    if admin_user and len(admin_pass) >= 10 and os.environ.get("DEMO_SECRET_KEY") \
+            and admin_user != DEMO_USER:
+        db.add_user(admin_user, generate_password_hash(admin_pass), "admin")
     total, _ = db.query_alerts(limit=1)
     if total == 0:
         _store(db, zones, demo.generate(rules, count=900, hours=24 * 7, seed=2026))
