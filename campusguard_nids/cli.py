@@ -56,6 +56,18 @@ def cmd_server(args):
     serve(app, host=host, port=port, threads=8, ident="campusguard-nids")
 
 
+def cmd_test_email(args):
+    from .db import Database
+    from .notifier import EmailNotifier
+    cfg = _cfg(args)
+    notifier = EmailNotifier(cfg, Database(cfg["server"]["database"]))
+    try:
+        notifier.send_test("the command line")
+    except Exception as exc:
+        sys.exit(f"ERROR: test e-mail failed: {exc}")
+    print("test e-mail sent to " + ", ".join(cfg["notify"]["email"]["recipients"]))
+
+
 def cmd_purge(args):
     from .db import Database
     cfg = _cfg(args)
@@ -151,6 +163,7 @@ def main(argv=None):
     s.add_argument("--port", type=int)
     s.add_argument("--dev", action="store_true", help="use Flask's development server")
     s.set_defaults(fn=cmd_server)
+    sub.add_parser("test-email", help="send a test e-mail to the security mailbox (server)").set_defaults(fn=cmd_test_email)
     sub.add_parser("purge", help="delete alerts past the retention period (server)").set_defaults(fn=cmd_purge)
     sub.add_parser("gen-token", help="print a random secret for tokens / secret_key").set_defaults(fn=cmd_gen_token)
 

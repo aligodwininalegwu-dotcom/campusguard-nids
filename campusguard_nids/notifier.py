@@ -62,6 +62,19 @@ class EmailNotifier:
         msg.set_content("\n".join(lines))
         return msg
 
+    def send_test(self, requested_by):
+        """Send a test message now (not in the background) so the caller sees any error."""
+        if not self.enabled:
+            raise RuntimeError("e-mail notification is not enabled in campusguard-nids.yaml "
+                               "(notify.email.enabled and recipients)")
+        msg = EmailMessage()
+        msg["Subject"] = "[CampusGuard NIDS] Test message"
+        msg["From"] = self.c.get("sender")
+        msg["To"] = ", ".join(self.c.get("recipients"))
+        msg.set_content(f"This is a test message from CampusGuard NIDS, requested by {requested_by}.\n"
+                        "If you can read it, high-priority alert e-mails will reach this mailbox.")
+        self.send(msg)
+
     def _send_safe(self, sensor, rows):
         try:
             self.send(self.build_message(sensor, rows))

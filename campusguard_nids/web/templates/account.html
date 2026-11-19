@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block body %}
+<h1>My account</h1>
+<div class="grid2">
+  <section class="card">
+    <h2>Change password</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Current password <input name="current" type="password" required autocomplete="current-password"></label>
+      <label>New password (min. 10 characters) <input name="new" type="password" minlength="10" required autocomplete="new-password"></label>
+      <label>Repeat new password <input name="confirm" type="password" minlength="10" required autocomplete="new-password"></label>
+      <button class="primary">Change password</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Signed in as</h2>
+    <p><strong>{{ user.username }}</strong> &middot; role: {{ user.role }}</p>
+    <p class="muted">Sessions end after 8 hours. Every sign-in change is recorded in the audit log.</p>
+  </section>
+</div>
+{% endblock %}

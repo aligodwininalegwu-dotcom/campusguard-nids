@@ -34,7 +34,12 @@ def _run(cmd, timeout=900):
 
 class RuleManager:
     def __init__(self, cfg, runner=_run):
-        self.r = cfg["rules"]
+        self.r = dict(cfg["rules"])
+        # suricata-update insists on a full path to Suricata, so turn bare names into full paths
+        for key in ("suricata_bin", "suricata_update_bin", "suricatasc_bin"):
+            name = self.r.get(key)
+            if name and not os.path.isabs(name):
+                self.r[key] = shutil.which(name) or name
         self.run = runner
         self.policy_dir = self.r["local_policy_dir"]
         self.live = self.r["live_rules_dir"]

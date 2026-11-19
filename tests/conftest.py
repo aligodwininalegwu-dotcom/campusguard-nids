@@ -15,8 +15,8 @@ def cfg(tmp_path):
     policy_dir = tmp_path / "policy"
     shutil.copytree(os.path.join(ROOT, "policy"), policy_dir)
     data["server"].update(secret_key="test-secret", database=str(tmp_path / "nids.db"),
-                          policy_dir=str(policy_dir), sensor_tokens={"S1-EDGE": "tok-edge"})
-    data["agent"].update(sensor_name="S1-EDGE", api_token="tok-edge", server_url="http://test",
+                          policy_dir=str(policy_dir), sensor_tokens={"S1-EDGE": "tok-edge-0123456789abcdef"})
+    data["agent"].update(sensor_name="S1-EDGE", api_token="tok-edge-0123456789abcdef", server_url="http://test",
                          eve_file=str(tmp_path / "eve.json"), state_file=str(tmp_path / "agent.state"))
     data["rules"].update(local_policy_dir=str(tmp_path / "sensor-policy"),
                          live_rules_dir=str(tmp_path / "live"), archive_dir=str(tmp_path / "archive"),

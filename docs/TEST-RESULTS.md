@@ -92,10 +92,10 @@ change.
 
 ## Software tests
 
-`pytest` runs 26 automated tests: rule parser and linter, enrichment and database, eve.json
+`pytest` runs 43 automated tests: rule parser and linter, enrichment and database, eve.json
 tailing with log rotation, the rule build/test/install/rollback pipeline, and the web
 application (sensor authentication, login lockout, CSRF protection, role permissions, triage
-flow, CSV injection protection). All 26 pass.
+flow, CSV injection protection), plus administrator pages, own-password change, per-sensor tokens and e-mail delivery. All 43 pass.
 
 ## How to repeat this test
 
@@ -106,3 +106,32 @@ sudo install -m 0644 suricata/campusguard-nids.yaml /etc/suricata/
 echo "include: /etc/suricata/campusguard-nids.yaml" | sudo tee -a /etc/suricata/suricata.yaml
 sudo ./deploy/verify-rules.sh
 ```
+
+
+## Real Emerging Threats rules, rule manager and multi-sensor tests
+
+**Date:** 20 November 2026 | **Engine:** Suricata 7.0.3 (WSL1) | **Server:** the dashboard on Windows
+
+| Test | Result |
+|---|---|
+| `suricata-update` downloaded the real Emerging Threats Open ruleset | 69,492 rules loaded, 53,519 enabled, `suricata -T` passed |
+| `campusguard-nids rules sync --force` on a sensor: pull campus policy from the server, download ET Open, build, test, archive, install | Installed 69,517 rules (the 25 campus rules plus ET). Second run reported *unchanged*. Reload reported a clear message because no Suricata daemon was running in this test |
+| Normal-traffic capture with ET Open and the campus rules together | **0 alerts** |
+| Three attack captures (sqli tautology, directory traversal, XSS) with ET Open loaded | Each campus signature fired. ET added its own alert for traversal and XSS as a second layer |
+| Agent shipped the real Suricata `eve.json` to the server | `sent 32 events (31 alerts stored)`; the dashboard showed 31 alerts, the sensor *Healthy*, 53,544 rules loaded |
+| Two sensor tokens: each token works only for its own sensor name | A token used with another sensor's name gets 401 (automated test) |
+| E-mail: real SMTP conversation against a local test mail server | Test message delivered; five identical attacks produced one e-mail |
+| Administrator pages: add and disable users, audit log, rule editor, change own password | Pass (automated tests and checked in the browser) |
+
+**Defect found and fixed:** `suricata-update` refuses a bare `suricata` name, so the rule
+manager failed when the configuration used a short program name. The manager now converts
+program names to full paths. A test covers this.
+
+**Note on method:** replaying all 24 captures in one folder shares flow state between files,
+so 6 HTTP signatures did not fire in that batch. Replayed one at a time (as `verify-rules.sh`
+does) they fire. Batch replay is therefore not used as evidence.
+
+**Not covered:** a physical TAP on a production network, several sensors on separate hardware,
+and delivery through a real institutional mail server.
+
+Automated tests: 43 pass (`pytest`).

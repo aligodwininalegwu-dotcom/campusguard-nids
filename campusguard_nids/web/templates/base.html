@@ -27,7 +27,7 @@
   </nav>
   <form method="post" action="{{ url_for('logout') }}" class="who">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <span>{{ user.username }} · {{ user.role }}</span>
+    <a href="{{ url_for('account') }}" class="acct">{{ user.username }} · {{ user.role }}</a>
     <button class="link">Log out</button>
   </form>
 </header>

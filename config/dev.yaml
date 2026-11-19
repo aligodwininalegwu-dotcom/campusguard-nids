@@ -7,13 +7,13 @@ server:
   database: ../var/nids.db
   policy_dir: ../var/policy
   sensor_tokens:
-    S1-EDGE: dev-token-edge
-    S4-WIRELESS: dev-token-wireless
+    S1-EDGE: dev-token-edge-0123456789
+    S4-WIRELESS: dev-token-wireless-0123456789
 
 agent:
   sensor_name: S1-EDGE
   server_url: http://127.0.0.1:5000
-  api_token: dev-token-edge
+  api_token: dev-token-edge-0123456789
   eve_file: ../var/eve.json
   state_file: ../var/agent.state
 

@@ -106,3 +106,15 @@ def test_policy_helpers(cfg):
         policy.add_suppression(pdir, 1000040, "by_src", "10.0.0.1; rm -rf /", "x", "y")
     with pytest.raises(ValueError):
         policy.write_file(pdir, "../evil", "x")
+
+
+def test_bare_binary_names_become_full_paths(cfg):
+    """suricata-update refuses a bare 'suricata'; the manager must pass a full path."""
+    import os
+    import sys
+    from campusguard_nids.rulemgr import RuleManager
+    cfg["rules"]["suricata_bin"] = os.path.basename(sys.executable)
+    mgr = RuleManager(cfg)
+    assert os.path.isabs(mgr.r["suricata_bin"])
+    cfg["rules"]["suricata_bin"] = "/usr/bin/suricata"
+    assert RuleManager(cfg).r["suricata_bin"] == "/usr/bin/suricata"

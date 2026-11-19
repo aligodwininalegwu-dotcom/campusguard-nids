@@ -150,4 +150,4 @@ not detect:
 
 These limits are inherent to the method and should be stated in any evaluation.
 
-See [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) for a full walk-through of the system.
+See [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) for a full walk-through of the system, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for putting it on a real campus network, and [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md) for what has been tested.

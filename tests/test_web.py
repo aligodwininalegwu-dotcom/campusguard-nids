@@ -8,7 +8,7 @@ from campusguard_nids.web.app import create_app
 
 from conftest import alert_event
 
-AUTH = {"Authorization": "Bearer tok-edge", "X-Sensor": "S1-EDGE"}
+AUTH = {"Authorization": "Bearer tok-edge-0123456789abcdef", "X-Sensor": "S1-EDGE"}
 
 
 @pytest.fixture

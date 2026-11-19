@@ -138,3 +138,5 @@ ul.notes p { margin: 4px 0 0; white-space: pre-wrap; }
 ul.issues { margin: 0; padding-left: 18px; }
 ul.issues li.error { color: var(--high); }
 ul.issues li.warning { color: var(--med); }
+.who .acct { color: #fff; text-decoration: none; }
+.who .acct:hover { text-decoration: underline; }

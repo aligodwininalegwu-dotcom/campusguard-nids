@@ -46,6 +46,10 @@ def create_app(cfg):
     notifier = EmailNotifier(cfg, db, scfg.get("public_url"))
     policy_dir = scfg["policy_dir"]
     tokens = {name: str(tok) for name, tok in (scfg.get("sensor_tokens") or {}).items()}
+    placeholders = [n for n, t in tokens.items() if t.startswith("CHANGE") or len(t) < 16]
+    if placeholders and not scfg.get("demo"):
+        raise SystemExit("sensor_tokens for " + ", ".join(placeholders) + " are placeholders or shorter than "
+                         "16 characters; generate real ones with: campusguard-nids gen-token")
     failed_logins = defaultdict(list)
 
     app.extensions["campusguard_nids"] = {"db": db, "cfg": cfg}
@@ -392,6 +396,39 @@ def create_app(cfg):
                 flash(f"User {username} {action}d.", "ok")
             return redirect(url_for("users"))
         return render_template("users.html", users=db.users())
+
+    @app.post("/users/test-email")
+    @admin_required
+    def test_email():
+        try:
+            notifier.send_test(g.user["username"])
+            db.audit(g.user["username"], "test-email", "ok")
+            flash("Test e-mail sent. Check the security mailbox.", "ok")
+        except Exception as exc:
+            db.audit(g.user["username"], "test-email", f"failed: {exc}")
+            flash(f"Test e-mail failed: {exc}", "error")
+        return redirect(url_for("users"))
+
+    @app.route("/account", methods=["GET", "POST"])
+    @login_required
+    def account():
+        from werkzeug.security import check_password_hash, generate_password_hash
+        if request.method == "POST":
+            current = request.form.get("current", "")
+            new = request.form.get("new", "")
+            row = db.get_user(g.user["username"])
+            if not row or not check_password_hash(row["password_hash"], current):
+                flash("Current password is wrong.", "error")
+            elif len(new) < 10 or new == current:
+                flash("New password must be at least 10 characters and different from the current one.", "error")
+            elif new != request.form.get("confirm", ""):
+                flash("The two new passwords do not match.", "error")
+            else:
+                db.add_user(g.user["username"], generate_password_hash(new), row["role"])
+                db.audit(g.user["username"], "change-password", "")
+                flash("Password changed.", "ok")
+                return redirect(url_for("account"))
+        return render_template("account.html", email_enabled=notifier.enabled)
 
     @app.get("/audit")
     @admin_required

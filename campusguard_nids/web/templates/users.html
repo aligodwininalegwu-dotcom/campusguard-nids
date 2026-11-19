@@ -30,5 +30,13 @@
       <button class="primary">Save user</button>
     </form>
   </section>
+  <section class="card">
+    <h2>E-mail alerts</h2>
+    <p class="muted">Sends a test message to the configured security mailbox, so you know high-priority alerts will arrive.</p>
+    <form method="post" action="{{ url_for('test_email') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="primary">Send test e-mail</button>
+    </form>
+  </section>
 </div>
 {% endblock %}
