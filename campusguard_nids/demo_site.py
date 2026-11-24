@@ -177,4 +177,23 @@ def create_demo_app():
                 _last_top_up = time.time()
                 top_up(cfg, db, zones, rules_path)
 
+    @app.get("/api/demo-status")
+    def demo_status():
+        """Tells the site owner whether the optional admin settings reached this deployment.
+        Shows only yes/no answers, never a value."""
+        name = os.environ.get("ADMIN_USERNAME", "").strip()
+        password = os.environ.get("ADMIN_PASSWORD", "")
+        has_key = bool(os.environ.get("DEMO_SECRET_KEY"))
+        problems = []
+        if not name:
+            problems.append("ADMIN_USERNAME is missing")
+        if len(password) < 10:
+            problems.append("ADMIN_PASSWORD is missing or shorter than 10 characters")
+        if not has_key:
+            problems.append("DEMO_SECRET_KEY is missing")
+        if name == DEMO_USER:
+            problems.append("ADMIN_USERNAME must not be 'demo'")
+        return {"admin_account_active": not problems, "custom_secret_key": has_key,
+                "problems": problems}
+
     return app

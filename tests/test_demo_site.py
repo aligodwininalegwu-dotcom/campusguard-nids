@@ -69,3 +69,20 @@ def test_top_up_adds_alerts_for_the_gap(tmp_path, monkeypatch):
     added = demo_site.top_up(cfg, db, zones, rules, now=later)
     assert 10 <= added <= 40
     assert db.query_alerts(limit=1)[0] == before + added
+
+
+def test_demo_status_reports_missing_admin_settings(tmp_path, monkeypatch):
+    from campusguard_nids import demo_site
+    monkeypatch.setattr(demo_site.tempfile, "gettempdir", lambda: str(tmp_path))
+    for var in ("ADMIN_USERNAME", "ADMIN_PASSWORD", "DEMO_SECRET_KEY"):
+        monkeypatch.delenv(var, raising=False)
+    client = demo_site.create_demo_app().test_client()
+    body = client.get("/api/demo-status").get_json()
+    assert body["admin_account_active"] is False and len(body["problems"]) == 3
+    monkeypatch.setenv("ADMIN_USERNAME", "godwin")
+    monkeypatch.setenv("ADMIN_PASSWORD", "a-long-enough-password")
+    monkeypatch.setenv("DEMO_SECRET_KEY", "k" * 40)
+    client = demo_site.create_demo_app().test_client()
+    body = client.get("/api/demo-status").get_json()
+    assert body["admin_account_active"] is True and body["problems"] == []
+    assert "a-long-enough-password" not in str(body)
